@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EL097 C21 Master Bank (300 Q) — Basem Hamada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #faf7f2;
+    --paper-2: #f2ece2;
+    --card: #ffffff;
+    --ink: #111318;
+    --ink-soft: #434956;
+    --ink-muted: #707582;
+    --line: #e2dad0;
+    --line-strong: #111318;
+    --vermilion: #e84d2f;
+    --cobalt: #1b4dff;
+    --sage: #118a62;
+    --marigold: #d9820b;
+    --rose-bg: #fff1ee;
+    --sage-bg: #eafaf3;
+    --cobalt-bg: #edf1ff;
+    --radius: 14px;
+    --shadow-hard: 4px 4px 0 #111318;
+    --shadow-sm: 2px 2px 0 #111318;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.5;
+    background-image: radial-gradient(rgba(17, 19, 24, 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .shell {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 18px 18px 72px;
+  }
+
+  /* SWISS EDITORIAL MASTHEAD */
+  .masthead {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: var(--shadow-hard);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .mast-strip {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 8px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .mast-strip .dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--vermilion);
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .mast-body {
+    padding: 20px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .mast-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .mast-kicker {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: var(--vermilion);
+    line-height: 1.1;
+  }
+  .mast-name {
+    font-size: clamp(2rem, 5vw, 3.1rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.96;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .mast-sub {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .mast-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 2px solid var(--ink);
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 #111318; }
+  .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #111318; }
+  .btn-primary { background: var(--vermilion); color: #fff; }
+  .btn-cobalt { background: var(--cobalt); color: #fff; }
+  .btn-ink { background: var(--ink); color: var(--paper); }
+  .btn-danger:hover { background: var(--rose-bg); color: var(--vermilion); }
+
+  /* KPI RIBBON */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .kpi .k-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+  .kpi .k-val {
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+  .kpi .k-sub { font-size: 0.76rem; color: var(--ink-soft); }
+  .c-verm { color: var(--vermilion); }
+  .c-cobalt { color: var(--cobalt); }
+  .c-sage { color: var(--sage); }
+  .c-mari { color: var(--marigold); }
+
+  .bar {
+    height: 8px;
+    background: var(--paper-2);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--vermilion);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  /* MAIN SPLIT LAYOUT */
+  .workspace {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* SIDEBAR UNIT NAV */
+  .sidebar {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-hard);
+    padding: 14px;
+    position: sticky;
+    top: 16px;
+  }
+  .side-head {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    padding: 2px 6px 10px;
+    border-bottom: 1.5px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .unit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 68vh;
+    overflow-y: auto;
+  }
+  .u-btn {
+    width: 100%;
+    border: 1.5px solid transparent;
+    background: transparent;
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink);
+    transition: all 0.14s ease;
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .u-btn:hover { background: var(--paper-2); border-color: var(--line); }
+  .u-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .u-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 0;
+    text-align: center;
+    border-radius: 7px;
+    background: var(--paper-2);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+  }
+  .u-btn.active .u-num { background: var(--vermilion); color: #fff; border-color: var(--vermilion); }
+  .u-name { font-size: 0.82rem; font-weight: 700; line-height: 1.2; }
+  .u-pct {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .u-btn.active .u-pct { color: #facc15; }
+
+  /* RIGHT PANEL */
+  .controls {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .cat-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cat-tab {
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .cat-tab:hover { background: var(--paper-2); }
+  .cat-tab.active { background: var(--cobalt); color: #fff; border-color: var(--ink); }
+  .cat-tab.wrong.active { background: var(--vermilion); color: #fff; }
+  .search-box {
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-family: inherit;
+    min-width: 195px;
+    outline: none;
+  }
+  .search-box:focus { background: #fff; box-shadow: 0 0 0 2px rgba(27,77,255,0.2); }
+
+  /* UNIT BANNER */
+  .unit-banner {
+    background: var(--cobalt-bg);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .unit-banner h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .unit-banner p { font-size: 0.82rem; color: var(--ink-soft); margin-top: 2px; }
+  .mono-pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: #fff;
+    border: 1.5px solid var(--ink);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  /* QUESTION CARDS */
+  .q-stack { display: flex; flex-direction: column; gap: 12px; }
+  .q-card {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.16s ease;
+  }
+  .q-card.is-ok { background: #fcfffd; border-color: var(--sage); box-shadow: 3px 3px 0 var(--sage); }
+  .q-card.is-no { background: #fffbfa; border-color: var(--vermilion); box-shadow: 3px 3px 0 var(--vermilion); }
+
+  .q-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .q-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .b-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .b-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+  }
+  .b-tag.grammar { background: #fff4db; color: #92400e; border-color: #d9820b; }
+  .b-tag.vocab { background: #edf1ff; color: #1b4dff; border-color: #1b4dff; }
+  .b-tag.skills { background: #eafaf3; color: #118a62; border-color: #118a62; }
+
+  .q-prompt {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  .opts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.89rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.12s ease, transform 0.1s ease;
+  }
+  .opt:hover:not(.locked) { background: var(--cobalt-bg); transform: translateY(-1px); }
+  .opt .k {
+    width: 23px; height: 23px;
+    border-radius: 6px;
+    border: 1.5px solid var(--ink);
+    background: #fff;
+    display: grid;
+    place-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .opt.good { background: var(--sage-bg); border-color: var(--sage); color: #065f46; }
+  .opt.good .k { background: var(--sage); border-color: var(--sage); color: #fff; }
+  .opt.bad { background: var(--rose-bg); border-color: var(--vermilion); color: #9a2410; }
+  .opt.bad .k { background: var(--vermilion); border-color: var(--vermilion); color: #fff; }
+
+  .fill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fill-inp {
+    flex: 1;
+    min-width: 190px;
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    background: var(--paper);
+    outline: none;
+  }
+  .fill-inp:focus { background: #fff; border-color: var(--cobalt); }
+
+  .exp-box {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    border: 1.5px solid var(--ink);
+    display: none;
+  }
+  .exp-box.show { display: block; }
+  .exp-box.ok { background: var(--sage-bg); border-color: var(--sage); color: #065f46; }
+  .exp-box.no { background: var(--rose-bg); border-color: var(--vermilion); color: #9a2410; }
+  .exp-box.info { background: #fffbeb; border-color: var(--marigold); color: #78350f; }
+
+  /* PAGINATION */
+  .pager {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .pager-info {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  /* GRAMMAR CHEAT-SHEET DRAWER */
+  .modal-back {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 19, 24, 0.55);
+    z-index: 100;
+    display: none;
+    place-items: center;
+    padding: 16px;
+  }
+  .modal-back.open { display: grid; }
+  .modal {
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 8px 8px 0 #111318;
+    max-width: 780px;
+    width: 100%;
+    max-height: 86vh;
+    overflow-y: auto;
+    padding: 20px 22px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .modal-head h3 { font-size: 1.25rem; font-weight: 800; }
+  .g-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .g-box {
+    background: var(--card);
+    border: 1.5px solid var(--ink);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 0.82rem;
+  }
+  .g-box strong { color: var(--vermilion); font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem; display: block; margin-bottom: 3px; }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 2px solid var(--vermilion);
+    font-size: 0.82rem;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  footer {
+    text-align: center;
+    margin-top: 28px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+  footer strong { color: var(--ink); }
+
+  @media (max-width: 920px) {
+    .workspace { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    .unit-list { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; max-height: none; padding-bottom: 4px; }
+    .u-btn { min-width: 175px; flex-shrink: 0; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .g-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 580px) {
+    .opts { grid-template-columns: 1fr; }
+    .mast-body { padding: 16px; }
+    .search-box { min-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div class="mast-strip">
+      <span><span class="dot"></span>EL097 • C21 Level 1 Course Book • Units 1–10</span>
+      <span>300 Questions • Grammar • Vocabulary • Skills</span>
+    </div>
+    <div class="mast-body">
+      <div class="mast-title">
+        <span class="mast-kicker">Master Practice Edition</span>
+        <div class="mast-name">Basem Hamada</div>
+        <div class="mast-sub">Arab Open University • Complete 10-Unit Interactive Study Bank (In-Book + Fresh Practice)</div>
+      </div>
+      <div class="mast-actions">
+        <button class="btn btn-cobalt" id="openGuideBtn" type="button">📖 Grammar Guide</button>
+        <button class="btn btn-primary" id="mixBtn" type="button">⚡ Mix 25</button>
+        <button class="btn" id="soundBtn" type="button">🔊 On</button>
+        <button class="btn btn-danger" id="resetBtn" type="button">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KPI ROW -->
+  <section class="kpi-row">
+    <div class="kpi">
+      <span class="k-label">Mastery Progress</span>
+      <div class="k-val c-verm" id="kpiMastery">0%</div>
+      <span class="k-sub" id="kpiSolved">0 / 300 solved</span>
+      <div class="bar"><div class="bar-fill" id="masteryBar"></div></div>
+    </div>
+    <div class="kpi">
+      <span class="k-label">Accuracy Rate</span>
+      <div class="k-val c-cobalt" id="kpiAcc">0%</div>
+      <span class="k-sub" id="kpiSplit">0 right • 0 wrong</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">Live Streak</span>
+      <div class="k-val c-sage" id="kpiStreak">0</div>
+      <span class="k-sub" id="kpiBest">Best streak: 0</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">Mistakes Queue</span>
+      <div class="k-val c-mari" id="kpiWrong">0</div>
+      <span class="k-sub">Tap "Mistakes" tab to fix</span>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="side-head">Course Units (30 Q each)</div>
+      <div class="unit-list" id="unitList"></div>
+    </aside>
+
+    <section>
+      <div class="controls">
+        <div class="cat-tabs" id="catTabs">
+          <button type="button" class="cat-tab active" data-cat="all">All</button>
+          <button type="button" class="cat-tab" data-cat="grammar">Grammar</button>
+          <button type="button" class="cat-tab" data-cat="vocab">Vocabulary</button>
+          <button type="button" class="cat-tab" data-cat="skills">Skills</button>
+          <button type="button" class="cat-tab wrong" data-cat="wrong">Mistakes</button>
+        </div>
+        <input type="search" class="search-box" id="searchInput" placeholder="Search rule, word, topic…">
+      </div>
+
+      <div class="unit-banner" id="unitBanner"></div>
+      <div class="q-stack" id="qStack"></div>
+      <div class="pager" id="pager"></div>
+    </section>
+  </div>
+
+  <footer>
+    Designed exclusively for <strong>BASEM HAMADA</strong> • EL097 C21 Level 1 Master Bank • Auto-saved in browser storage
+  </footer>
+</div>
+
+<!-- GRAMMAR CHEAT-SHEET MODAL -->
+<div class="modal-back" id="guideModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>EL097 C21 Level 1 — Quick Grammar Cheat Sheet</h3>
+      <button type="button" class="btn btn-ink" id="closeGuideBtn">Close ✕</button>
+    </div>
+    <div class="g-grid">
+      <div class="g-box"><strong>UNIT 1 • PEOPLE & PLACES</strong>be with I/you/we: I'm, you're, we're. Positive short answers never contract (Yes, I am). Capitals for I, names, countries, cities, nationalities.</div>
+      <div class="g-box"><strong>UNIT 2 • INTRODUCTIONS</strong>be with he/she/it/they: He's, She's, It's, They're. Titles: Mr/Mrs/Ms/Dr. Capitalize days, months, organizations (U.N., BBC).</div>
+      <div class="g-box"><strong>UNIT 3 • FRIENDS & FAMILY</strong>Possessives: my, your, his, her, its, our, their. Singular 's (father's), plural s' (parents'), irregular (children's). IN for clothes, WITH for hair/beard/glasses.</div>
+      <div class="g-box"><strong>UNIT 4 • NETWORKS</strong>Pronouns replace repeated nouns (he, she, it, we, they). Present simple he/she/it: -s, -es (go/watch/finish), -ies (study → studies).</div>
+      <div class="g-box"><strong>UNIT 5 • WORK</strong>work FOR a company / university; work IN a city / office. Articles: a + consonant sound (a university), an + vowel sound (an architect). Conjunctions: and, but, because.</div>
+      <div class="g-box"><strong>UNIT 6 • JOBS WORLDWIDE</strong>he/she/it negative: doesn't + base verb. Questions: Does + subject + base verb? Final -s extra syllable /ɪz/ after -ze/-sh/-ch/-ss.</div>
+      <div class="g-box"><strong>UNIT 7 • IN THE CITY</strong>There is (singular) / There are (plural). Negatives/questions use a (singular) or any (plural). Adj order: opinion → size → age → colour. Linking: and, but, so.</div>
+      <div class="g-box"><strong>UNIT 8 • UNIVERSITY LIFE</strong>Place: on [street], on the corner of, on the left/right of, next to, opposite, at the end of. Numbers under 10 & sentence starts = words; years/prices/temps = digits.</div>
+      <div class="g-box"><strong>UNIT 9 • PLANNING</strong>on + days; in + morning/afternoon/evening; at + clock times/night/weekend. Frequency adverbs go AFTER "be", BEFORE other verbs. spend time ON + noun / + -ing.</div>
+      <div class="g-box"><strong>UNIT 10 • NATURAL WORLD</strong>Use "the" + Capitals with deserts, rivers, oceans, seas. No "the" for single mountains/cities/islands. IN centre/north; ON coast/side. Time: at/in/on.</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const UNITS = [
+  { id: 0, code: 'ALL', name: 'All 10 Units', desc: 'Complete 300-question EL097 C21 Level 1 master bank.' },
+  { id: 1, code: 'U01', name: 'People & Places', desc: 'Nationalities, capitals, be (I/you/we), ages, punctuation.' },
+  { id: 2, code: 'U02', name: 'Introductions', desc: 'be (he/she/it/they), titles, profiles, connected speech.' },
+  { id: 3, code: 'U03', name: 'Friends & Family', desc: 'Family tree, possessives, apostrophes, in/with, have/has.' },
+  { id: 4, code: 'U04', name: 'Networks', desc: 'Pronouns, job fairs, verb endings (-s/-es/-ies), informal emails.' },
+  { id: 5, code: 'U05', name: 'Work', desc: 'Jobs, workplaces, for/in, a/an, do questions, conjunctions.' },
+  { id: 6, code: 'U06', name: 'Jobs Worldwide', desc: 'Companies, doesn’t/does, final -s sounds, checking info.' },
+  { id: 7, code: 'U07', name: 'In the City', desc: 'Places, transport, there is/are, opposites, adjective order.' },
+  { id: 8, code: 'U08', name: 'University Life', desc: 'Floors, place prepositions, directions, how many/far, numbers.' },
+  { id: 9, code: 'U09', name: 'Planning', desc: 'Timetables, time, on/in/at, adverbs of frequency, spend.' },
+  { id: 10, code: 'U10', name: 'Natural World', desc: 'Natural features, the + capitals, compass, in/on, time prep.' }
+];
+
+const QUESTIONS = [{"id": "u1_q1", "unit": 1, "cat": "vocab", "type": "mcq", "q": "What is the nationality for someone from Poland?", "opts": ["Polese", "Polish", "Polian", "Poli"], "ans": 1, "exp": "Poland takes the -ish ending: Polish."}, {"id": "u1_q2", "unit": 1, "cat": "vocab", "type": "mcq", "q": "What is the nationality for someone from Oman?", "opts": ["Omanese", "Omanish", "Omani", "Omanian"], "ans": 2, "exp": "Oman takes the -i ending: Omani."}, {"id": "u1_q3", "unit": 1, "cat": "vocab", "type": "mcq", "q": "What is the nationality for someone from Brazil?", "opts": ["Brazilian", "Brazilese", "Brazilish", "Brazili"], "ans": 0, "exp": "Brazil takes -(i)an: Brazilian."}, {"id": "u1_q4", "unit": 1, "cat": "vocab", "type": "mcq", "q": "What is the nationality for someone from Japan?", "opts": ["Japanish", "Japani", "Japanese", "Japanian"], "ans": 2, "exp": "Japan takes -ese: Japanese."}, {"id": "u1_q5", "unit": 1, "cat": "vocab", "type": "mcq", "q": "Which country matches the nationality \"Swedish\"?", "opts": ["Switzerland", "Sweden", "Sudan", "Spain"], "ans": 1, "exp": "Sweden → Swedish (-ish)."}, {"id": "u1_q6", "unit": 1, "cat": "vocab", "type": "mcq", "q": "What is the capital city of Iraq?", "opts": ["Muscat", "Baghdad", "Riyadh", "Amman"], "ans": 1, "exp": "Baghdad is the capital of Iraq."}, {"id": "u1_q7", "unit": 1, "cat": "vocab", "type": "mcq", "q": "What is the capital city of Poland?", "opts": ["Madrid", "Brasilia", "Warsaw", "Beijing"], "ans": 2, "exp": "Warsaw is the capital of Poland."}, {"id": "u1_q8", "unit": 1, "cat": "vocab", "type": "mcq", "q": "What is the capital city of Oman?", "opts": ["Doha", "Muscat", "Cairo", "New Delhi"], "ans": 1, "exp": "Muscat is the capital of Oman."}, {"id": "u1_q9", "unit": 1, "cat": "vocab", "type": "mcq", "q": "What is the capital city of India?", "opts": ["Tokyo", "Beijing", "New Delhi", "Seoul"], "ans": 2, "exp": "New Delhi is the capital of India."}, {"id": "u1_q10", "unit": 1, "cat": "vocab", "type": "mcq", "q": "In \"David Beckham\", what is \"Beckham\"?", "opts": ["First name", "Family name", "Middle name", "Title"], "ans": 1, "exp": "The family name (surname) comes last in English."}, {"id": "u1_q11", "unit": 1, "cat": "grammar", "type": "mcq", "q": "Choose the correct verb: Where ______ you from?", "opts": ["is", "am", "are", "be"], "ans": 2, "exp": "With \"you\", always use \"are\"."}, {"id": "u1_q12", "unit": 1, "cat": "grammar", "type": "mcq", "q": "I ______ from Cairo, Egypt.", "opts": ["is", "am", "are", "be"], "ans": 1, "exp": "With \"I\", use \"am\"."}, {"id": "u1_q13", "unit": 1, "cat": "grammar", "type": "mcq", "q": "We ______ students at Arab Open University.", "opts": ["am", "is", "are", "be"], "ans": 2, "exp": "With \"we\", use \"are\"."}, {"id": "u1_q14", "unit": 1, "cat": "grammar", "type": "mcq", "q": "Choose the correct short answer to \"Are you from Oman?\"", "opts": ["Yes, I’m.", "Yes, I am.", "Yes, am.", "Yes, you’re."], "ans": 1, "exp": "Never use short forms in positive short answers: \"Yes, I am.\""}, {"id": "u1_q15", "unit": 1, "cat": "grammar", "type": "mcq", "q": "Choose the correct negative short form of \"we are not\".", "opts": ["we not", "we aren’t", "we’re’nt", "we isn’t"], "ans": 1, "exp": "\"we are not\" contracts to \"we aren’t\" or \"we’re not\"."}, {"id": "u1_q16", "unit": 1, "cat": "grammar", "type": "mcq", "q": "How do we ask about someone’s age?", "opts": ["How many are you?", "How old are you?", "What age have you?", "Where old are you?"], "ans": 1, "exp": "English uses \"be\" for age: \"How old are you?\""}, {"id": "u1_q17", "unit": 1, "cat": "grammar", "type": "mcq", "q": "Which sentence uses capital letters correctly?", "opts": ["i am from riyadh in saudi arabia.", "I am from Riyadh in Saudi Arabia.", "I am From riyadh in Saudi arabia.", "i Am from Riyadh in saudi Arabia."], "ans": 1, "exp": "Capitalize I, sentence start, cities, and countries."}, {"id": "u1_q18", "unit": 1, "cat": "grammar", "type": "mcq", "q": "Which punctuation mark ends the question \"Are you Kuwaiti\"?", "opts": [".", "!", "?", ","], "ans": 2, "exp": "Yes/No questions always end with a question mark (?)."}, {"id": "u1_q19", "unit": 1, "cat": "grammar", "type": "mcq", "q": "Which punctuation mark shows strong emotion or a warning like \"Stop running\"?", "opts": [".", ",", "?", "!"], "ans": 3, "exp": "Exclamation mark (!) shows strong emotion, surprise, or warning."}, {"id": "u1_q20", "unit": 1, "cat": "grammar", "type": "mcq", "q": "Complete: \"______ you 19 years old?\" — \"No, I’m 20.\"", "opts": ["Am", "Is", "Are", "Do"], "ans": 2, "exp": "Question form with \"you\" + age uses \"Are\"."}, {"id": "u1_q21", "unit": 1, "cat": "skills", "type": "mcq", "q": "Which phrase politely asks someone to repeat information?", "opts": ["Say it now.", "Can you repeat that, please?", "You talk slow.", "Again name?"], "ans": 1, "exp": "Polite repetition request: \"Can you repeat that, please?\""}, {"id": "u1_q22", "unit": 1, "cat": "skills", "type": "mcq", "q": "In a registration form, which word matches \"house, flat, apartment\"?", "opts": ["Furniture", "Rooms", "Accommodation", "Nationality"], "ans": 2, "exp": "Accommodation is the headword for types of homes."}, {"id": "u1_q23", "unit": 1, "cat": "skills", "type": "mcq", "q": "In Korea, which name comes first when someone writes their full name?", "opts": ["First name", "Family name", "Nickname", "Title"], "ans": 1, "exp": "In Korea, the family name comes before the first name."}, {"id": "u1_q24", "unit": 1, "cat": "grammar", "type": "tf", "q": "We use a short form in positive short answers like \"Yes, we’re.\"", "ans": false, "exp": "False — always write \"Yes, we are.\""}, {"id": "u1_q25", "unit": 1, "cat": "grammar", "type": "tf", "q": "The pronoun \"I\" is always written with a capital letter.", "ans": true, "exp": "True — \"I\" is always capitalized anywhere in a sentence."}, {"id": "u1_q26", "unit": 1, "cat": "vocab", "type": "tf", "q": "Madrid is the capital city of Brazil.", "ans": false, "exp": "False — Madrid is the capital of Spain; Brasilia is Brazil’s capital."}, {"id": "u1_q27", "unit": 1, "cat": "vocab", "type": "fill", "q": "Write the nationality for someone from Ethiopia:", "ans": ["Ethiopian"], "exp": "Ethiopia → Ethiopian (-an)."}, {"id": "u1_q28", "unit": 1, "cat": "vocab", "type": "fill", "q": "Write the nationality for someone from Saudi Arabia:", "ans": ["Saudi Arabian"], "exp": "Saudi Arabia → Saudi Arabian (-n)."}, {"id": "u1_q29", "unit": 1, "cat": "vocab", "type": "fill", "q": "Write the nationality for someone from Taiwan:", "ans": ["Taiwanese"], "exp": "Taiwan → Taiwanese (-ese)."}, {"id": "u1_q30", "unit": 1, "cat": "grammar", "type": "fill", "q": "Write the short form of \"I am not\" from London:", "ans": ["I'm not", "i'm not"], "exp": "I am not → I’m not."}, {"id": "u2_q1", "unit": 2, "cat": "grammar", "type": "mcq", "q": "J.K. Rowling ______ a British writer.", "opts": ["am", "is", "are", "be"], "ans": 1, "exp": "Singular third person (\"she\") takes \"is\"."}, {"id": "u2_q2", "unit": 2, "cat": "grammar", "type": "mcq", "q": "José Mourinho ______ Brazilian; he’s Portuguese.", "opts": ["isn’t", "aren’t", "am not", "not is"], "ans": 0, "exp": "Negative with \"he\": isn’t."}, {"id": "u2_q3", "unit": 2, "cat": "grammar", "type": "mcq", "q": "______ they on the Business course?", "opts": ["Is", "Am", "Are", "Be"], "ans": 2, "exp": "Plural subject \"they\" uses \"Are\"."}, {"id": "u2_q4", "unit": 2, "cat": "grammar", "type": "mcq", "q": "Where ______ she from?", "opts": ["is", "are", "am", "do"], "ans": 0, "exp": "Wh- question with \"she\": Where is she from?"}, {"id": "u2_q5", "unit": 2, "cat": "grammar", "type": "mcq", "q": "Choose the correct short answer: \"Is he Italian?\" — \"No, ______.\"", "opts": ["he isn’t", "he aren’t", "he’m not", "isn’t he"], "ans": 0, "exp": "Negative short answer: \"No, he isn’t.\""}, {"id": "u2_q6", "unit": 2, "cat": "grammar", "type": "mcq", "q": "Complete: \"______ is his name?\" — \"His name is Dr Hamad.\"", "opts": ["Who", "Where", "What", "When"], "ans": 2, "exp": "Use \"What\" to ask for a name."}, {"id": "u2_q7", "unit": 2, "cat": "grammar", "type": "mcq", "q": "Which sentence uses capital letters correctly for a title and day?", "opts": ["Today is monday and this is dr hamad.", "Today is Monday and this is Dr Hamad.", "today is Monday and this is dr Hamad.", "Today is Monday and This is Dr hamad."], "ans": 1, "exp": "Capitalize sentence start, days of the week, titles, and names."}, {"id": "u2_q8", "unit": 2, "cat": "grammar", "type": "mcq", "q": "Which month is capitalized properly?", "opts": ["my birthday is in october.", "My birthday is in october.", "My birthday is in October.", "My Birthday is in October."], "ans": 2, "exp": "Months are proper nouns: October."}, {"id": "u2_q9", "unit": 2, "cat": "grammar", "type": "mcq", "q": "Complete: \"Mercedes is a famous ______ car company.\"", "opts": ["Germany", "German", "Spain", "France"], "ans": 1, "exp": "Use the nationality adjective \"German\"."}, {"id": "u2_q10", "unit": 2, "cat": "grammar", "type": "mcq", "q": "They ______ from Turkey; they’re from Egypt.", "opts": ["isn’t", "aren’t", "am not", "not"], "ans": 1, "exp": "Plural negative: aren’t."}, {"id": "u2_q11", "unit": 2, "cat": "vocab", "type": "mcq", "q": "When introducing a friend to your professor, what do you say?", "opts": ["Hey professor, look here.", "Dr Marlin, this is my friend, Jane.", "You are Jane, he is Dr Marlin.", "Go meet Dr Marlin."], "ans": 1, "exp": "Standard polite introduction: \"This is my friend, [Name].\""}, {"id": "u2_q12", "unit": 2, "cat": "vocab", "type": "mcq", "q": "What is the natural reply to \"Nice to meet you\"?", "opts": ["Yes, I am.", "I’m 20.", "Nice to meet you, too.", "Goodbye."], "ans": 2, "exp": "Standard reply: \"Nice to meet you, too.\""}, {"id": "u2_q13", "unit": 2, "cat": "vocab", "type": "mcq", "q": "Which word means a student studying only some hours a week?", "opts": ["full-time", "part-time", "international", "medical"], "ans": 1, "exp": "Part-time students study fewer hours than full-time."}, {"id": "u2_q14", "unit": 2, "cat": "vocab", "type": "mcq", "q": "Who leads or teaches a university course?", "opts": ["Footballer", "Course director / Tutor", "Receptionist", "Mechanic"], "ans": 1, "exp": "A tutor or course director guides a university course."}, {"id": "u2_q15", "unit": 2, "cat": "vocab", "type": "mcq", "q": "Which title is used for a married woman?", "opts": ["Mr", "Dr", "Mrs", "Prof"], "ans": 2, "exp": "Mrs is traditionally used for a married woman."}, {"id": "u2_q16", "unit": 2, "cat": "vocab", "type": "mcq", "q": "Which title is used for a doctor or PhD holder?", "opts": ["Mr", "Ms", "Dr", "Sir"], "ans": 2, "exp": "Dr is used for medical doctors and PhD holders."}, {"id": "u2_q17", "unit": 2, "cat": "vocab", "type": "mcq", "q": "Which phrase describes a strong interest?", "opts": ["I’m a big fan of art.", "I’m a big fan for art.", "I’m a big fan to art.", "I’m a big fan on art."], "ans": 0, "exp": "Fixed phrase: \"a big fan of\"."}, {"id": "u2_q18", "unit": 2, "cat": "vocab", "type": "mcq", "q": "A person who writes books or novels is a/an ______.", "opts": ["author", "pilot", "dentist", "athlete"], "ans": 0, "exp": "Author / writer writes books."}, {"id": "u2_q19", "unit": 2, "cat": "vocab", "type": "mcq", "q": "Complete the nationality ending: \"Egypt___\"", "opts": ["-ish", "-ese", "-ian", "-i"], "ans": 2, "exp": "Egypt → Egyptian."}, {"id": "u2_q20", "unit": 2, "cat": "vocab", "type": "mcq", "q": "Complete the nationality ending: \"Fren___\"", "opts": ["-ch", "-ish", "-ese", "-an"], "ans": 0, "exp": "France → French."}, {"id": "u2_q21", "unit": 2, "cat": "skills", "type": "mcq", "q": "In a personal profile, which detail is LEAST essential to include?", "opts": ["Your name", "Your nationality", "Your shoe size", "Your interests"], "ans": 2, "exp": "Profiles cover name, nationality, education, and interests."}, {"id": "u2_q22", "unit": 2, "cat": "skills", "type": "mcq", "q": "What is \"connected speech\" in spoken English?", "opts": ["Speaking very slowly", "Joining words together smoothly", "Writing in capital letters", "Spelling words aloud"], "ans": 1, "exp": "Words link together in natural speech (e.g., \"This-is\", \"Are-you\")."}, {"id": "u2_q23", "unit": 2, "cat": "skills", "type": "mcq", "q": "Which number is \"twenty-four\"?", "opts": ["14", "24", "42", "204"], "ans": 1, "exp": "twenty-four = 24."}, {"id": "u2_q24", "unit": 2, "cat": "grammar", "type": "tf", "q": "We use capital letters for days of the week and months of the year.", "ans": true, "exp": "True — Monday, October, etc."}, {"id": "u2_q25", "unit": 2, "cat": "grammar", "type": "tf", "q": "We can use a short form in \"Yes, he’s.\" as a complete short answer.", "ans": false, "exp": "False — always say \"Yes, he is.\""}, {"id": "u2_q26", "unit": 2, "cat": "vocab", "type": "tf", "q": "Islamabad is the capital of Pakistan.", "ans": true, "exp": "True."}, {"id": "u2_q27", "unit": 2, "cat": "grammar", "type": "fill", "q": "Write the short form of \"she is not\" Japanese:", "ans": ["she isn't", "she's not"], "exp": "she is not → she isn’t / she’s not."}, {"id": "u2_q28", "unit": 2, "cat": "grammar", "type": "fill", "q": "Write the short form of \"they are\" from Germany:", "ans": ["they're"], "exp": "they are → they’re."}, {"id": "u2_q29", "unit": 2, "cat": "vocab", "type": "fill", "q": "Write the nationality for someone from Mexico:", "ans": ["Mexican"], "exp": "Mexico → Mexican (-an)."}, {"id": "u2_q30", "unit": 2, "cat": "vocab", "type": "fill", "q": "Write the number \"nineteen\" in digits:", "ans": ["19"], "exp": "nineteen = 19."}, {"id": "u3_q1", "unit": 3, "cat": "vocab", "type": "mcq", "q": "My mother’s father is my ______.", "opts": ["uncle", "grandfather", "cousin", "brother"], "ans": 1, "exp": "Mother’s father = grandfather."}, {"id": "u3_q2", "unit": 3, "cat": "vocab", "type": "mcq", "q": "My father’s daughter is my ______.", "opts": ["aunt", "niece", "sister", "wife"], "ans": 2, "exp": "Father’s daughter = sister."}, {"id": "u3_q3", "unit": 3, "cat": "vocab", "type": "mcq", "q": "My uncle’s son is my ______.", "opts": ["nephew", "brother", "cousin", "grandson"], "ans": 2, "exp": "Uncle’s/aunt’s child = cousin."}, {"id": "u3_q4", "unit": 3, "cat": "vocab", "type": "mcq", "q": "My sister’s husband is my ______.", "opts": ["brother-in-law", "cousin", "nephew", "father-in-law"], "ans": 0, "exp": "Sister’s husband = brother-in-law."}, {"id": "u3_q5", "unit": 3, "cat": "vocab", "type": "mcq", "q": "My brother’s daughter is my ______.", "opts": ["niece", "cousin", "aunt", "sister"], "ans": 0, "exp": "Brother’s/sister’s daughter = niece."}, {"id": "u3_q6", "unit": 3, "cat": "vocab", "type": "mcq", "q": "My brother’s son is my ______.", "opts": ["nephew", "uncle", "grandson", "cousin"], "ans": 0, "exp": "Brother’s/sister’s son = nephew."}, {"id": "u3_q7", "unit": 3, "cat": "vocab", "type": "mcq", "q": "My husband’s or wife’s sister is my ______.", "opts": ["sister-in-law", "step-mother", "niece", "aunt"], "ans": 0, "exp": "Sister-in-law."}, {"id": "u3_q8", "unit": 3, "cat": "vocab", "type": "mcq", "q": "Which family word can be BOTH male and female?", "opts": ["Husband", "Daughter", "Children", "Uncle"], "ans": 2, "exp": "\"Children\" refers to sons and/or daughters."}, {"id": "u3_q9", "unit": 3, "cat": "vocab", "type": "mcq", "q": "My grandson’s sister is my ______.", "opts": ["niece", "granddaughter", "daughter", "aunt"], "ans": 1, "exp": "Granddaughter."}, {"id": "u3_q10", "unit": 3, "cat": "vocab", "type": "mcq", "q": "Which item is usually worn by men with a suit?", "opts": ["Skirt", "Blouse", "Tie", "Headscarf"], "ans": 2, "exp": "A tie is worn with a shirt and suit."}, {"id": "u3_q11", "unit": 3, "cat": "grammar", "type": "mcq", "q": "Choose the possessive adjective for \"we\": ______ house is big.", "opts": ["Their", "Our", "Your", "Its"], "ans": 1, "exp": "we → our."}, {"id": "u3_q12", "unit": 3, "cat": "grammar", "type": "mcq", "q": "Choose the possessive adjective for \"he\": ______ name is Frank.", "opts": ["His", "Her", "My", "Its"], "ans": 0, "exp": "he → his."}, {"id": "u3_q13", "unit": 3, "cat": "grammar", "type": "mcq", "q": "Choose the possessive adjective for \"they\": ______ names are Tony and Mark.", "opts": ["Our", "Their", "His", "Her"], "ans": 1, "exp": "they → their."}, {"id": "u3_q14", "unit": 3, "cat": "grammar", "type": "mcq", "q": "We have a dog. ______ name is Rufus.", "opts": ["Its", "It’s", "His", "Their"], "ans": 0, "exp": "Possessive adjective for animals/things: \"its\" (no apostrophe!)."}, {"id": "u3_q15", "unit": 3, "cat": "grammar", "type": "mcq", "q": "Which phrase uses the apostrophe correctly for one father?", "opts": ["My fathers car", "My father’s car", "My fathers’ car", "My father car’s"], "ans": 1, "exp": "Singular owner → ’s before s: father’s."}, {"id": "u3_q16", "unit": 3, "cat": "grammar", "type": "mcq", "q": "Which phrase uses the apostrophe correctly for two parents?", "opts": ["My parent’s house", "My parents house", "My parents’ house", "My parents’s house"], "ans": 2, "exp": "Plural noun ending in s → apostrophe after s: parents’."}, {"id": "u3_q17", "unit": 3, "cat": "grammar", "type": "mcq", "q": "Which phrase uses the apostrophe correctly for irregular plural \"children\"?", "opts": ["The childrens’ school", "The children’s school", "The childrens school", "The child’s schools"], "ans": 1, "exp": "Irregular plural without s adds ’s: children’s."}, {"id": "u3_q18", "unit": 3, "cat": "grammar", "type": "mcq", "q": "We use ______ before clothes (e.g., \"the man ______ the blue shirt\").", "opts": ["with", "in", "at", "on"], "ans": 1, "exp": "Use \"in\" for clothing."}, {"id": "u3_q19", "unit": 3, "cat": "grammar", "type": "mcq", "q": "We use ______ before hair, eyes, beard, or glasses.", "opts": ["in", "on", "with", "by"], "ans": 2, "exp": "Use \"with\" for physical features and accessories like glasses/beard."}, {"id": "u3_q20", "unit": 3, "cat": "grammar", "type": "mcq", "q": "Complete: \"Who’s the woman ______ long dark hair?\"", "opts": ["in", "with", "at", "for"], "ans": 1, "exp": "Hair uses \"with\"."}, {"id": "u3_q21", "unit": 3, "cat": "grammar", "type": "mcq", "q": "Complete: \"The man ______ denim jeans is my brother.\"", "opts": ["with", "in", "of", "to"], "ans": 1, "exp": "Jeans are clothes → \"in\"."}, {"id": "u3_q22", "unit": 3, "cat": "grammar", "type": "mcq", "q": "My family ______ a restaurant in Beirut.", "opts": ["have", "has", "having", "are"], "ans": 1, "exp": "Singular collective noun \"family\" takes \"has\"."}, {"id": "u3_q23", "unit": 3, "cat": "grammar", "type": "mcq", "q": "They ______ four children.", "opts": ["has", "have", "is", "having"], "ans": 1, "exp": "Plural \"they\" takes \"have\"."}, {"id": "u3_q24", "unit": 3, "cat": "skills", "type": "mcq", "q": "Which phrase politely asks for a spelling in class?", "opts": ["Spell!", "Sorry, can you spell that, please?", "What word?", "Say slowly now."], "ans": 1, "exp": "Polite request: \"Sorry, can you spell that, please?\""}, {"id": "u3_q25", "unit": 3, "cat": "grammar", "type": "tf", "q": "We use \"in\" to describe someone’s beard or glasses.", "ans": false, "exp": "False — use \"with\" for facial features/beard/glasses."}, {"id": "u3_q26", "unit": 3, "cat": "grammar", "type": "tf", "q": "\"It’s\" with an apostrophe means \"belonging to it\".", "ans": false, "exp": "False — \"it’s\" = \"it is\"; possessive is \"its\"."}, {"id": "u3_q27", "unit": 3, "cat": "vocab", "type": "tf", "q": "The word \"grandmother\" has three syllables (grand-mo-ther).", "ans": true, "exp": "True."}, {"id": "u3_q28", "unit": 3, "cat": "vocab", "type": "fill", "q": "What is the female opposite of \"uncle\"?", "ans": ["aunt"], "exp": "Uncle ↔ Aunt."}, {"id": "u3_q29", "unit": 3, "cat": "vocab", "type": "fill", "q": "My mother’s son (not me) is my:", "ans": ["brother"], "exp": "Brother."}, {"id": "u3_q30", "unit": 3, "cat": "grammar", "type": "fill", "q": "Complete with in or with: The girl ______ the white jacket is my sister.", "ans": ["in"], "exp": "Clothes use \"in\"."}, {"id": "u4_q1", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Replace the underlined words: [Huang and Feng] are from China.", "opts": ["He", "She", "We", "They"], "ans": 3, "exp": "Two other people = \"They\"."}, {"id": "u4_q2", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Replace the underlined words: [John and I] are good friends.", "opts": ["They", "We", "He", "You"], "ans": 1, "exp": "\"Someone and I\" = \"We\"."}, {"id": "u4_q3", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Replace the underlined words: [The new laptop] is very fast.", "opts": ["He", "She", "It", "They"], "ans": 2, "exp": "Singular object = \"It\"."}, {"id": "u4_q4", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Replace the underlined words: [Fatima] is 15 years old.", "opts": ["He", "She", "It", "We"], "ans": 1, "exp": "Female singular = \"She\"."}, {"id": "u4_q5", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Replace the underlined words: [My brother] wants to be an engineer.", "opts": ["It", "They", "He", "We"], "ans": 2, "exp": "Male singular = \"He\"."}, {"id": "u4_q6", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Replace the underlined words: [The job fair] is in Rome.", "opts": ["He", "She", "It", "They"], "ans": 2, "exp": "Event/place singular = \"It\"."}, {"id": "u4_q7", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Choose the correct verb: I ______ computer science.", "opts": ["studies", "study", "studying", "am study"], "ans": 1, "exp": "With \"I\", use base verb: study."}, {"id": "u4_q8", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Choose the correct verb: Maha ______ as a hairdresser.", "opts": ["work", "works", "working", "is work"], "ans": 1, "exp": "Third-person singular (\"she\") adds -s: works."}, {"id": "u4_q9", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Choose the correct verb: Rakan and Leena ______ in Bahrain.", "opts": ["lives", "live", "living", "is live"], "ans": 1, "exp": "Plural subject takes base verb: live."}, {"id": "u4_q10", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Choose the correct verb: He ______ to university in the USA.", "opts": ["go", "goes", "gos", "going"], "ans": 1, "exp": "Verbs ending in -o add -es after he/she/it: goes."}, {"id": "u4_q11", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Choose the correct verb: My brother ______ football in his free time.", "opts": ["play", "plays", "playes", "plaies"], "ans": 1, "exp": "Vowel + y simply adds -s: plays."}, {"id": "u4_q12", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Choose the correct verb: She ______ English every evening.", "opts": ["studys", "studies", "study", "studying"], "ans": 1, "exp": "Consonant + y changes to -ies: studies."}, {"id": "u4_q13", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Choose the correct verb: Naya ______ (have) top marks in biology.", "opts": ["have", "has", "haves", "is have"], "ans": 1, "exp": "Irregular third-person singular of \"have\" is \"has\"."}, {"id": "u4_q14", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Choose the correct verb: She ______ (not want) to go to university.", "opts": ["don’t want", "doesn’t want", "not wants", "isn’t want"], "ans": 1, "exp": "Third-person singular negative: doesn’t + base verb."}, {"id": "u4_q15", "unit": 4, "cat": "grammar", "type": "mcq", "q": "Order the words correctly:", "opts": ["Good speaker is a he.", "He is a good speaker.", "Is he a good speaker.", "A good speaker he is."], "ans": 1, "exp": "Standard statement order: Subject + verb + complement."}, {"id": "u4_q16", "unit": 4, "cat": "vocab", "type": "mcq", "q": "At a job fair, a workshop on CVs helps you ______.", "opts": ["cook dinner", "apply for jobs", "buy clothes", "learn swimming"], "ans": 1, "exp": "CVs and job applications are used when applying for jobs."}, {"id": "u4_q17", "unit": 4, "cat": "vocab", "type": "mcq", "q": "Which phrase shows interest during a conversation?", "opts": ["Stop talking.", "Really? That’s interesting!", "No, goodbye.", "Why tell me?"], "ans": 1, "exp": "Good listeners respond with \"Really?\" / \"Oh, that’s interesting.\""}, {"id": "u4_q18", "unit": 4, "cat": "vocab", "type": "mcq", "q": "How do you return a question politely to keep a conversation going?", "opts": ["How about you?", "Tell me now.", "What you?", "Why you?"], "ans": 0, "exp": "\"How about you?\" invites the other person to share."}, {"id": "u4_q19", "unit": 4, "cat": "vocab", "type": "mcq", "q": "Which opening fits an informal email to a friend?", "opts": ["Dear Sir/Madam,", "Hi Marti,", "To Whom It May Concern,", "Respectfully,"], "ans": 1, "exp": "Informal emails open with \"Hi + name,\" or \"Hello + name,\"."}, {"id": "u4_q20", "unit": 4, "cat": "vocab", "type": "mcq", "q": "Which closing fits an informal email to a friend?", "opts": ["Yours faithfully,", "Your friend,", "With utmost formality,", "Signed,"], "ans": 1, "exp": "Informal closing: \"Your friend,\" / \"See you soon,\"."}, {"id": "u4_q21", "unit": 4, "cat": "vocab", "type": "mcq", "q": "A person from a country’s own region is from a ______ company.", "opts": ["local", "global", "foreign", "space"], "ans": 0, "exp": "Local = from the nearby area/country."}, {"id": "u4_q22", "unit": 4, "cat": "vocab", "type": "mcq", "q": "A \"good reputation\" means people think a place or person is ______.", "opts": ["unknown", "bad", "well-respected and trusted", "expensive"], "ans": 2, "exp": "Good reputation = respected/trusted."}, {"id": "u4_q23", "unit": 4, "cat": "skills", "type": "mcq", "q": "Why do writers replace repeated nouns with pronouns?", "opts": ["To make text longer", "To make writing sound more natural", "To avoid capital letters", "To hide meaning"], "ans": 1, "exp": "Pronouns avoid clunky repetition."}, {"id": "u4_q24", "unit": 4, "cat": "skills", "type": "mcq", "q": "When editing your first draft, what should you check?", "opts": ["Only font size", "Spelling, grammar, and punctuation", "Word count only", "Nothing"], "ans": 1, "exp": "Always proofread spelling, grammar, and punctuation."}, {"id": "u4_q25", "unit": 4, "cat": "skills", "type": "mcq", "q": "Which ending sound is the unstressed \"schwa\" /ə/?", "opts": ["writer / computer", "cat / bat", "see / tree", "go / no"], "ans": 0, "exp": "-er endings in writer, teacher, computer often use /ə/."}, {"id": "u4_q26", "unit": 4, "cat": "grammar", "type": "tf", "q": "After \"he, she, it\", we add -es to verbs ending in -ch, -sh, -ss, or -o.", "ans": true, "exp": "True — watches, finishes, passes, goes."}, {"id": "u4_q27", "unit": 4, "cat": "grammar", "type": "tf", "q": "In \"She doesn’t works\", the verb \"works\" is correct.", "ans": false, "exp": "False — after \"doesn’t\", use base verb: \"She doesn’t work.\""}, {"id": "u4_q28", "unit": 4, "cat": "grammar", "type": "fill", "q": "Replace the underlined words with one pronoun: [Hiroshi, Karem and I] go to the cinema.", "ans": ["we"], "exp": "Includes \"I\" → we."}, {"id": "u4_q29", "unit": 4, "cat": "grammar", "type": "fill", "q": "Write the present simple form of \"watch\" for \"he\":", "ans": ["watches"], "exp": "Ends in -ch → add -es: watches."}, {"id": "u4_q30", "unit": 4, "cat": "grammar", "type": "fill", "q": "Write the present simple form of \"study\" for \"she\":", "ans": ["studies"], "exp": "Consonant + y → -ies: studies."}, {"id": "u5_q1", "unit": 5, "cat": "vocab", "type": "mcq", "q": "Which person designs new buildings?", "opts": ["Nurse", "Architect", "Journalist", "Lawyer"], "ans": 1, "exp": "An architect designs buildings."}, {"id": "u5_q2", "unit": 5, "cat": "vocab", "type": "mcq", "q": "Which person writes news reports and interviews people?", "opts": ["Journalist", "Engineer", "Scientist", "Pilot"], "ans": 0, "exp": "A journalist."}, {"id": "u5_q3", "unit": 5, "cat": "vocab", "type": "mcq", "q": "Which person works in a laboratory doing experiments?", "opts": ["Designer", "Scientist", "Police officer", "Driver"], "ans": 1, "exp": "A scientist works in a lab."}, {"id": "u5_q4", "unit": 5, "cat": "vocab", "type": "mcq", "q": "Which person helps sick people in a hospital?", "opts": ["Lawyer", "Nurse", "Architect", "Waiter"], "ans": 1, "exp": "A nurse."}, {"id": "u5_q5", "unit": 5, "cat": "vocab", "type": "mcq", "q": "Which person advises clients about the law?", "opts": ["Lawyer", "Construction worker", "Designer", "Chef"], "ans": 0, "exp": "A lawyer."}, {"id": "u5_q6", "unit": 5, "cat": "vocab", "type": "mcq", "q": "Where does a factory worker usually work?", "opts": ["In a hospital", "In a factory", "In a courtroom", "In a library"], "ans": 1, "exp": "In a factory."}, {"id": "u5_q7", "unit": 5, "cat": "vocab", "type": "mcq", "q": "Which adjective describes hours you can choose or adjust?", "opts": ["Flexible", "Dangerous", "High", "Unfriendly"], "ans": 0, "exp": "Flexible hours."}, {"id": "u5_q8", "unit": 5, "cat": "vocab", "type": "mcq", "q": "Which adjective best fits \"salary\"?", "opts": ["Long", "Helpful", "High", "Friendly"], "ans": 2, "exp": "Collocation: high / good salary."}, {"id": "u5_q9", "unit": 5, "cat": "vocab", "type": "mcq", "q": "Which adjective does NOT normally go with \"boss\" or \"colleagues\"?", "opts": ["Helpful", "Friendly", "High", "Kind"], "ans": 2, "exp": "We do not say \"a high boss\"."}, {"id": "u5_q10", "unit": 5, "cat": "vocab", "type": "mcq", "q": "Which university subject studies money, trade, and finance?", "opts": ["Chemistry", "Economics", "Architecture", "Medicine"], "ans": 1, "exp": "Economics."}, {"id": "u5_q11", "unit": 5, "cat": "vocab", "type": "mcq", "q": "Which university subject prepares you to be a doctor?", "opts": ["Tourism", "Engineering", "Medicine", "Languages"], "ans": 2, "exp": "Medicine."}, {"id": "u5_q12", "unit": 5, "cat": "grammar", "type": "mcq", "q": "I work ______ Toyota, the Japanese car company.", "opts": ["in", "for", "on", "at"], "ans": 1, "exp": "Use \"for\" + company name or type."}, {"id": "u5_q13", "unit": 5, "cat": "grammar", "type": "mcq", "q": "She works ______ Dubai in a modern office.", "opts": ["for", "in", "to", "of"], "ans": 1, "exp": "Use \"in\" + city or physical workplace."}, {"id": "u5_q14", "unit": 5, "cat": "grammar", "type": "mcq", "q": "I’m a lecturer. I work ______ Columbia University.", "opts": ["in", "for", "at", "on"], "ans": 1, "exp": "In C21 Unit 5, \"work for\" is used with an employer name (e.g., Columbia University / Toyota)."}, {"id": "u5_q15", "unit": 5, "cat": "grammar", "type": "mcq", "q": "Choose the correct article: He is ______ architect.", "opts": ["a", "an", "the", "—"], "ans": 1, "exp": "\"architect\" starts with a vowel sound → \"an\"."}, {"id": "u5_q16", "unit": 5, "cat": "grammar", "type": "mcq", "q": "Choose the correct article: I’m ______ university student.", "opts": ["a", "an", "the", "—"], "ans": 0, "exp": "\"university\" begins with a consonant /j/ sound (\"yoo\") → \"a\"."}, {"id": "u5_q17", "unit": 5, "cat": "grammar", "type": "mcq", "q": "Choose the correct article: She wants ______ interesting job.", "opts": ["a", "an", "the", "—"], "ans": 1, "exp": "\"interesting\" starts with a vowel sound → \"an\"."}, {"id": "u5_q18", "unit": 5, "cat": "grammar", "type": "mcq", "q": "Choose the correct article: I’m ______ designer.", "opts": ["a", "an", "the", "—"], "ans": 0, "exp": "\"designer\" starts with a consonant sound → \"a\"."}, {"id": "u5_q19", "unit": 5, "cat": "grammar", "type": "mcq", "q": "Choose the correct question: ______ you live with your parents?", "opts": ["Are", "Do", "Does", "Is"], "ans": 1, "exp": "Present simple verb question with \"you\" takes \"Do\"."}, {"id": "u5_q20", "unit": 5, "cat": "grammar", "type": "mcq", "q": "Complete the negative: I ______ stop for lunch; I eat at my desk.", "opts": ["am not", "doesn’t", "don’t", "not"], "ans": 2, "exp": "With \"I\", present simple negative is \"don’t\"."}, {"id": "u5_q21", "unit": 5, "cat": "grammar", "type": "mcq", "q": "Order the words to make a question:", "opts": ["Where you do live?", "Where do you live?", "Do where you live?", "Live where do you?"], "ans": 1, "exp": "Wh-word + do + subject + base verb."}, {"id": "u5_q22", "unit": 5, "cat": "grammar", "type": "mcq", "q": "Choose the conjunction giving a reason: I want to be a doctor ______ I like helping people.", "opts": ["but", "and", "because", "or"], "ans": 2, "exp": "\"because\" introduces a reason."}, {"id": "u5_q23", "unit": 5, "cat": "grammar", "type": "mcq", "q": "Choose the conjunction showing contrast: I like my colleagues, ______ I don’t like my manager.", "opts": ["and", "but", "because", "so"], "ans": 1, "exp": "\"but\" shows contrast."}, {"id": "u5_q24", "unit": 5, "cat": "grammar", "type": "mcq", "q": "Choose the conjunction adding information: I study English ______ Arabic.", "opts": ["but", "and", "because", "or"], "ans": 1, "exp": "\"and\" adds information."}, {"id": "u5_q25", "unit": 5, "cat": "skills", "type": "mcq", "q": "In a simple sentence like \"I study medicine\", what is \"medicine\"?", "opts": ["Subject", "Verb", "Object", "Adjective"], "ans": 2, "exp": "S (I) + V (study) + O (medicine)."}, {"id": "u5_q26", "unit": 5, "cat": "skills", "type": "mcq", "q": "What does the first sentence (topic sentence) of a paragraph do?", "opts": ["Ends the essay", "Gives general info about the topic", "Lists references", "Repeats the title"], "ans": 1, "exp": "It introduces the main topic of the paragraph."}, {"id": "u5_q27", "unit": 5, "cat": "grammar", "type": "tf", "q": "Use \"a\" before words starting with a consonant sound, like \"a university\".", "ans": true, "exp": "True — \"university\" starts with a /j/ consonant sound."}, {"id": "u5_q28", "unit": 5, "cat": "grammar", "type": "tf", "q": "We use \"for\" with a city name like \"I work for London\".", "ans": false, "exp": "False — use \"in\" with cities and locations."}, {"id": "u5_q29", "unit": 5, "cat": "grammar", "type": "fill", "q": "Complete with a or an: I live in ______ apartment with a friend.", "ans": ["an"], "exp": "apartment starts with a vowel sound → an."}, {"id": "u5_q30", "unit": 5, "cat": "vocab", "type": "fill", "q": "Write the job word for someone who designs machines, roads, or systems:", "ans": ["engineer"], "exp": "Engineer."}, {"id": "u6_q1", "unit": 6, "cat": "vocab", "type": "mcq", "q": "Where a company’s main leaders work is called the ______.", "opts": ["head office", "canteen", "station", "residence"], "ans": 0, "exp": "Head office (HQ)."}, {"id": "u6_q2", "unit": 6, "cat": "vocab", "type": "mcq", "q": "Smaller offices in other cities or countries are called ______ offices.", "opts": ["regional", "weekend", "school", "lunch"], "ans": 0, "exp": "Regional sales offices."}, {"id": "u6_q3", "unit": 6, "cat": "vocab", "type": "mcq", "q": "People who work for a company are its ______.", "opts": ["students", "employees", "tourists", "customers"], "ans": 1, "exp": "Employees."}, {"id": "u6_q4", "unit": 6, "cat": "vocab", "type": "mcq", "q": "Another word for \"colleagues\" is ______.", "opts": ["co-workers", "neighbours", "bosses", "clients"], "ans": 0, "exp": "Co-workers = colleagues."}, {"id": "u6_q5", "unit": 6, "cat": "vocab", "type": "mcq", "q": "A company restaurant where staff eat lunch is called a ______.", "opts": ["gym", "canteen", "lab", "library"], "ans": 1, "exp": "Canteen."}, {"id": "u6_q6", "unit": 6, "cat": "vocab", "type": "mcq", "q": "A word meaning \"usual\" or \"typical\" is ______.", "opts": ["teenage", "normal", "expensive", "busy"], "ans": 1, "exp": "Normal = usual."}, {"id": "u6_q7", "unit": 6, "cat": "vocab", "type": "mcq", "q": "Children aged between 13 and 19 are ______.", "opts": ["adults", "teenagers", "infants", "parents"], "ans": 1, "exp": "Teenagers."}, {"id": "u6_q8", "unit": 6, "cat": "grammar", "type": "mcq", "q": "Choose the correct verb: Keri ______ at the head office.", "opts": ["work", "works", "working", "is work"], "ans": 1, "exp": "Third-person singular (\"she\") → works."}, {"id": "u6_q9", "unit": 6, "cat": "grammar", "type": "mcq", "q": "Choose the correct negative: He ______ work at the head office.", "opts": ["don’t", "doesn’t", "isn’t", "not"], "ans": 1, "exp": "he/she/it negative → doesn’t + base verb."}, {"id": "u6_q10", "unit": 6, "cat": "grammar", "type": "mcq", "q": "Choose the correct negative: It ______ have an office in Oman.", "opts": ["don’t", "doesn’t", "hasn’t", "not"], "ans": 1, "exp": "Singular \"It\" → doesn’t have."}, {"id": "u6_q11", "unit": 6, "cat": "grammar", "type": "mcq", "q": "Choose the correct question: Where ______ Amy work?", "opts": ["do", "does", "is", "are"], "ans": 1, "exp": "Wh- question with \"she\" → Where does Amy work?"}, {"id": "u6_q12", "unit": 6, "cat": "grammar", "type": "mcq", "q": "Choose the correct question: How many employees ______ it have?", "opts": ["do", "does", "is", "has"], "ans": 1, "exp": "Auxiliary \"does\" + base verb \"have\"."}, {"id": "u6_q13", "unit": 6, "cat": "grammar", "type": "mcq", "q": "Fix the error: \"Does Sarah speaks English at work?\"", "opts": ["Does Sarah speak English at work?", "Do Sarah speaks English at work?", "Does Sarah speaking English?", "Is Sarah speak English?"], "ans": 0, "exp": "No -s on the main verb when \"does\" is used."}, {"id": "u6_q14", "unit": 6, "cat": "grammar", "type": "mcq", "q": "Fix the error: \"Where he work?\"", "opts": ["Where works he?", "Where does he work?", "Where do he work?", "Where he does work?"], "ans": 1, "exp": "English needs the auxiliary \"does\" after \"Where\"."}, {"id": "u6_q15", "unit": 6, "cat": "grammar", "type": "mcq", "q": "Fix the error: \"What do Sarah does?\"", "opts": ["What does Sarah do?", "What do Sarah do?", "What does Sarah does?", "What Sarah does?"], "ans": 0, "exp": "Use \"does\" + subject + base verb \"do\"."}, {"id": "u6_q16", "unit": 6, "cat": "grammar", "type": "mcq", "q": "Complete: \"He works ______ six days a week, and he starts ______ 7 a.m.\"", "opts": ["in / on", "for / at", "at / in", "on / for"], "ans": 1, "exp": "\"for six days\" (duration) / \"at 7 a.m.\" (clock time)."}, {"id": "u6_q17", "unit": 6, "cat": "grammar", "type": "mcq", "q": "Complete: \"They finish work ______ about 6 p.m.\"", "opts": ["in", "on", "at", "for"], "ans": 2, "exp": "Clock times take \"at\"."}, {"id": "u6_q18", "unit": 6, "cat": "grammar", "type": "mcq", "q": "Which final \"-s\" pronunciation has an extra syllable /ɪz/?", "opts": ["works", "sells", "organizes", "speaks"], "ans": 2, "exp": "Verbs ending in -ze/-se/-sh/-ch/-ss add an extra /ɪz/ syllable: or-gan-iz-es."}, {"id": "u6_q19", "unit": 6, "cat": "grammar", "type": "mcq", "q": "Which verb adds an extra syllable after he/she/it?", "opts": ["goes", "travels", "finishes", "needs"], "ans": 2, "exp": "finishes → fi-nish-es (/ɪz/)."}, {"id": "u6_q20", "unit": 6, "cat": "grammar", "type": "mcq", "q": "Which question correctly checks a number?", "opts": ["Sorry, what days?", "Sorry, how many days?", "Sorry, who days?", "Sorry, where days?"], "ans": 1, "exp": "Countable number check: \"How many...?\""}, {"id": "u6_q21", "unit": 6, "cat": "grammar", "type": "mcq", "q": "Which question correctly checks a time?", "opts": ["Sorry, what time?", "Sorry, how many time?", "Sorry, who time?", "Sorry, where time?"], "ans": 0, "exp": "\"What time?\" checks a clock time."}, {"id": "u6_q22", "unit": 6, "cat": "skills", "type": "mcq", "q": "When someone says \"The meeting is at 10:30\" and you reply \"No, at 11:30\", what are you doing?", "opts": ["Confirming info", "Correcting wrong info", "Repeating info", "Asking for a job"], "ans": 1, "exp": "Giving the right value = correcting."}, {"id": "u6_q23", "unit": 6, "cat": "skills", "type": "mcq", "q": "When you say \"Yes, 15. That’s right\", what are you doing?", "opts": ["Confirming info", "Correcting info", "Complaining", "Greeting"], "ans": 0, "exp": "Confirming information."}, {"id": "u6_q24", "unit": 6, "cat": "skills", "type": "mcq", "q": "What does \"skimming\" a text mean?", "opts": ["Translating every word", "Reading quickly for the main idea", "Memorizing punctuation", "Writing a summary first"], "ans": 1, "exp": "Skimming = quick read to grasp the main idea/headings."}, {"id": "u6_q25", "unit": 6, "cat": "skills", "type": "mcq", "q": "In a question, \"Exactly!\" shows that you ______.", "opts": ["disagree", "confirm the info is right", "need repetition", "didn’t hear"], "ans": 1, "exp": "Confirming."}, {"id": "u6_q26", "unit": 6, "cat": "grammar", "type": "tf", "q": "Arabic uses auxiliary verbs like \"do\" and \"does\" in present simple questions.", "ans": false, "exp": "False — Arabic doesn’t, which is why learners must remember \"do/does\" in English."}, {"id": "u6_q27", "unit": 6, "cat": "grammar", "type": "tf", "q": "In present simple questions with \"does\", we add \"-s\" to the main verb.", "ans": false, "exp": "False — use the base verb after \"does\"."}, {"id": "u6_q28", "unit": 6, "cat": "grammar", "type": "fill", "q": "Complete with he/she/it form of \"have\": The company ______ two sales offices.", "ans": ["has"], "exp": "he/she/it + has."}, {"id": "u6_q29", "unit": 6, "cat": "grammar", "type": "fill", "q": "Complete with he/she/it form of \"manage\": Amna ______ a small department.", "ans": ["manages"], "exp": "manage → manages."}, {"id": "u6_q30", "unit": 6, "cat": "grammar", "type": "fill", "q": "Complete with do or does: Who ______ Ali work for?", "ans": ["does"], "exp": "Third-person singular Ali → does."}, {"id": "u7_q1", "unit": 7, "cat": "vocab", "type": "mcq", "q": "Where do students borrow books and study quietly?", "opts": ["Cinema", "Stadium", "Library", "Supermarket"], "ans": 2, "exp": "Library."}, {"id": "u7_q2", "unit": 7, "cat": "vocab", "type": "mcq", "q": "Where do you buy books to keep?", "opts": ["Bookshop", "Library", "Campus", "Café"], "ans": 0, "exp": "Bookshop."}, {"id": "u7_q3", "unit": 7, "cat": "vocab", "type": "mcq", "q": "Where do you watch a football match live?", "opts": ["Stadium", "Café", "Campus", "Bookshop"], "ans": 0, "exp": "Stadium."}, {"id": "u7_q4", "unit": 7, "cat": "vocab", "type": "mcq", "q": "Where do you buy food and groceries for home?", "opts": ["Cinema", "Supermarket", "Library", "Bank"], "ans": 1, "exp": "Supermarket."}, {"id": "u7_q5", "unit": 7, "cat": "vocab", "type": "mcq", "q": "What is the opposite of \"busy\" (for a street or town)?", "opts": ["Safe", "Quiet", "Modern", "Cheap"], "ans": 1, "exp": "Busy ↔ Quiet."}, {"id": "u7_q6", "unit": 7, "cat": "vocab", "type": "mcq", "q": "What is the opposite of \"expensive\"?", "opts": ["Large", "Old", "Cheap", "Dangerous"], "ans": 2, "exp": "Expensive ↔ Cheap."}, {"id": "u7_q7", "unit": 7, "cat": "vocab", "type": "mcq", "q": "What is the opposite of \"dangerous\"?", "opts": ["Safe", "Unfriendly", "Busy", "Small"], "ans": 0, "exp": "Dangerous ↔ Safe."}, {"id": "u7_q8", "unit": 7, "cat": "vocab", "type": "mcq", "q": "What is the opposite of \"modern\"?", "opts": ["New", "Old", "Big", "Attractive"], "ans": 1, "exp": "Modern ↔ Old."}, {"id": "u7_q9", "unit": 7, "cat": "vocab", "type": "mcq", "q": "What is the opposite of \"attractive\"?", "opts": ["Quiet", "Unattractive", "Friendly", "Cheap"], "ans": 1, "exp": "Attractive ↔ Unattractive."}, {"id": "u7_q10", "unit": 7, "cat": "vocab", "type": "mcq", "q": "Which transport word completes: \"The traffic is bad, so I take the ______\"?", "opts": ["subway", "walk", "drive", "cycle"], "ans": 0, "exp": "Take the subway/bus/train."}, {"id": "u7_q11", "unit": 7, "cat": "vocab", "type": "mcq", "q": "Choose the correct verb: \"Maria has a car and ______ to college.\"", "opts": ["cycles", "walks", "drives", "sails"], "ans": 2, "exp": "Drive a car."}, {"id": "u7_q12", "unit": 7, "cat": "vocab", "type": "mcq", "q": "Choose the correct verb: \"I ______ to college; it’s good exercise on two wheels.\"", "opts": ["drive", "cycle", "fly", "take"], "ans": 1, "exp": "Cycle = ride a bike."}, {"id": "u7_q13", "unit": 7, "cat": "grammar", "type": "mcq", "q": "Complete: \"I go to work ______ bus.\"", "opts": ["on", "by", "with", "at"], "ans": 1, "exp": "Use \"by\" + transport mode (by bus, by train, by car)."}, {"id": "u7_q14", "unit": 7, "cat": "grammar", "type": "mcq", "q": "Choose the correct sentence:", "opts": ["There is two hospitals.", "There are two hospitals.", "There is hospitals.", "There are one hospital."], "ans": 1, "exp": "Plural nouns use \"There are\"."}, {"id": "u7_q15", "unit": 7, "cat": "grammar", "type": "mcq", "q": "Choose the correct sentence:", "opts": ["There is a cinema.", "There are a cinema.", "There is two cinemas.", "There aren’t a cinema."], "ans": 0, "exp": "Singular countable noun uses \"There is a...\"."}, {"id": "u7_q16", "unit": 7, "cat": "grammar", "type": "mcq", "q": "Complete the negative: \"There aren’t ______ cafés on my street.\"", "opts": ["a", "an", "any", "one"], "ans": 2, "exp": "Use \"any\" with plural nouns in negatives and questions."}, {"id": "u7_q17", "unit": 7, "cat": "grammar", "type": "mcq", "q": "Complete the question: \"Is there ______ supermarket near your home?\"", "opts": ["a", "any", "two", "some"], "ans": 0, "exp": "Singular countable noun uses \"a\"."}, {"id": "u7_q18", "unit": 7, "cat": "grammar", "type": "mcq", "q": "Choose the correct short answer: \"Is there a library near the college?\" — \"No, ______.\"", "opts": ["there isn’t", "there aren’t", "it isn’t", "there not"], "ans": 0, "exp": "Always match: Is there → No, there isn’t."}, {"id": "u7_q19", "unit": 7, "cat": "grammar", "type": "mcq", "q": "Which noun is UNCOUNTABLE (cannot take a number or plural -s)?", "opts": ["biscuit", "cow", "milk", "shop"], "ans": 2, "exp": "Milk is uncountable (no \"two milks\")."}, {"id": "u7_q20", "unit": 7, "cat": "grammar", "type": "mcq", "q": "Choose the correct adjective order (opinion → size → age → colour):", "opts": ["A modern, busy mall", "A busy, modern shopping mall", "A brown, small building", "A large, excellent library"], "ans": 1, "exp": "Opinion/general (busy) → age (modern)."}, {"id": "u7_q21", "unit": 7, "cat": "grammar", "type": "mcq", "q": "Choose the correct adjective order:", "opts": ["A small, brown building", "A brown, small building", "A red, big car", "An old, nice café"], "ans": 0, "exp": "Size (small) comes before colour (brown)."}, {"id": "u7_q22", "unit": 7, "cat": "grammar", "type": "mcq", "q": "Choose the linking word showing a RESULT: \"There are lots of green spaces, ______ I like it here.\"", "opts": ["but", "and", "so", "or"], "ans": 2, "exp": "\"so\" shows result."}, {"id": "u7_q23", "unit": 7, "cat": "grammar", "type": "mcq", "q": "Choose the linking word showing CONTRAST: \"The course is difficult, ______ it’s very interesting.\"", "opts": ["so", "and", "but", "because"], "ans": 2, "exp": "\"but\" shows contrast."}, {"id": "u7_q24", "unit": 7, "cat": "grammar", "type": "mcq", "q": "Choose the linking word ADDING info: \"There are two cafés ______ a restaurant.\"", "opts": ["so", "but", "and", "or"], "ans": 2, "exp": "\"and\" adds information."}, {"id": "u7_q25", "unit": 7, "cat": "skills", "type": "mcq", "q": "Where do we place a comma with \"but\" and \"so\" when linking two clauses?", "opts": ["After them", "Before them", "Never", "Twice"], "ans": 1, "exp": "Put a comma before \"but\" and \"so\" between two clauses."}, {"id": "u7_q26", "unit": 7, "cat": "grammar", "type": "tf", "q": "We use \"a\" with plural nouns in negative sentences like \"There aren’t a buses.\"", "ans": false, "exp": "False — use \"any\": \"There aren’t any buses.\""}, {"id": "u7_q27", "unit": 7, "cat": "grammar", "type": "tf", "q": "You should put \"and\", \"but\", or \"so\" at the very start of formal sentences in C21 Unit 7.", "ans": false, "exp": "False — C21 Unit 7 warns to use them between parts of a sentence."}, {"id": "u7_q28", "unit": 7, "cat": "vocab", "type": "fill", "q": "Write the opposite adjective of \"friendly\":", "ans": ["unfriendly"], "exp": "friendly ↔ unfriendly."}, {"id": "u7_q29", "unit": 7, "cat": "vocab", "type": "fill", "q": "Write the opposite adjective of \"small\":", "ans": ["large", "big"], "exp": "small ↔ large / big."}, {"id": "u7_q30", "unit": 7, "cat": "grammar", "type": "fill", "q": "Complete with a or any: There isn’t ______ university in this town.", "ans": ["a"], "exp": "Singular noun → a."}, {"id": "u8_q1", "unit": 8, "cat": "vocab", "type": "mcq", "q": "A large hall where a professor talks to many students is a ______.", "opts": ["gym", "lecture theatre", "cafeteria", "student room"], "ans": 1, "exp": "Lecture theatre."}, {"id": "u8_q2", "unit": 8, "cat": "vocab", "type": "mcq", "q": "Where do students play indoor sports and exercise?", "opts": ["Gym", "Meeting room", "Library", "Basement"], "ans": 0, "exp": "Gym."}, {"id": "u8_q3", "unit": 8, "cat": "vocab", "type": "mcq", "q": "Where do students eat meals on campus?", "opts": ["Lecture theatre", "Cafeteria", "Roof", "Lab"], "ans": 1, "exp": "Cafeteria."}, {"id": "u8_q4", "unit": 8, "cat": "vocab", "type": "mcq", "q": "The floor BELOW the ground floor is the ______.", "opts": ["roof", "top floor", "basement", "second floor"], "ans": 2, "exp": "Basement."}, {"id": "u8_q5", "unit": 8, "cat": "vocab", "type": "mcq", "q": "The very top cover of a building is the ______.", "opts": ["basement", "ground", "roof", "lobby"], "ans": 2, "exp": "Roof."}, {"id": "u8_q6", "unit": 8, "cat": "grammar", "type": "mcq", "q": "The hotel is ______ of Astoria Street.", "opts": ["on the corner", "in the corner", "at corner", "to corner"], "ans": 0, "exp": "Fixed phrase: \"on the corner of [street]\"."}, {"id": "u8_q7", "unit": 8, "cat": "grammar", "type": "mcq", "q": "The café is ______ the bank (directly across from it).", "opts": ["next", "opposite", "near of", "corner"], "ans": 1, "exp": "\"opposite\" = directly facing across a street/space."}, {"id": "u8_q8", "unit": 8, "cat": "grammar", "type": "mcq", "q": "The cinema is ______ to the bookshop.", "opts": ["next", "opposite", "between", "at"], "ans": 0, "exp": "Fixed phrase: \"next to\"."}, {"id": "u8_q9", "unit": 8, "cat": "grammar", "type": "mcq", "q": "It’s ______ the right of the museum.", "opts": ["in", "on", "at", "to"], "ans": 1, "exp": "Side positions use \"on\": on the right / on the left."}, {"id": "u8_q10", "unit": 8, "cat": "grammar", "type": "mcq", "q": "It’s ______ the end of the street.", "opts": ["on", "in", "at", "to"], "ans": 2, "exp": "Fixed phrase: \"at the end of\"."}, {"id": "u8_q11", "unit": 8, "cat": "grammar", "type": "mcq", "q": "It’s ______ Castle Street.", "opts": ["on", "at", "by", "with"], "ans": 0, "exp": "Streets use \"on\": on Castle Street."}, {"id": "u8_q12", "unit": 8, "cat": "vocab", "type": "mcq", "q": "Which direction means \"continue forward without turning\"?", "opts": ["Turn left", "Go straight on", "Take the first right", "Go back"], "ans": 1, "exp": "Go straight on."}, {"id": "u8_q13", "unit": 8, "cat": "vocab", "type": "mcq", "q": "Which direction means \"enter the 3rd street on your right side\"?", "opts": ["Turn right", "Take the third right", "Go straight on", "Opposite the street"], "ans": 1, "exp": "Take the third right."}, {"id": "u8_q14", "unit": 8, "cat": "grammar", "type": "mcq", "q": "Complete: \"______ tall is Big Ben in London?\" — \"96 m.\"", "opts": ["How", "What", "Which", "Where"], "ans": 0, "exp": "How tall."}, {"id": "u8_q15", "unit": 8, "cat": "grammar", "type": "mcq", "q": "Complete: \"______ is the population of Cairo?\" — \"About 9.5 million.\"", "opts": ["How", "What", "Where", "Who"], "ans": 1, "exp": "What is the population of...?"}, {"id": "u8_q16", "unit": 8, "cat": "grammar", "type": "mcq", "q": "Complete: \"______ days are there in a year?\" — \"365.\"", "opts": ["How much", "How many", "How far", "How long"], "ans": 1, "exp": "\"days\" is countable → How many."}, {"id": "u8_q17", "unit": 8, "cat": "grammar", "type": "mcq", "q": "Complete: \"______ is Mexico City from Miami?\" — \"2,064 km.\"", "opts": ["How far", "How tall", "How many", "How old"], "ans": 0, "exp": "Distance → How far."}, {"id": "u8_q18", "unit": 8, "cat": "grammar", "type": "mcq", "q": "Complete: \"______ is the River Yangtze?\" — \"6,300 km.\"", "opts": ["How long", "How old", "How many", "How tall"], "ans": 0, "exp": "Length of a river → How long."}, {"id": "u8_q19", "unit": 8, "cat": "skills", "type": "mcq", "q": "In C21 writing rules, how do we usually write numbers from 1 to 9?", "opts": ["As digits (e.g., 7)", "As words (e.g., seven)", "In ALL CAPS", "In brackets"], "ans": 1, "exp": "Numbers under 10 are written as words."}, {"id": "u8_q20", "unit": 8, "cat": "skills", "type": "mcq", "q": "When a number begins a sentence, how MUST you write it?", "opts": ["As digits", "As words", "As a fraction", "Don’t write numbers"], "ans": 1, "exp": "Always spell out numbers at the start of a sentence."}, {"id": "u8_q21", "unit": 8, "cat": "skills", "type": "mcq", "q": "How do we always write years, prices, and temperatures?", "opts": ["As words", "In number/digit form", "In Roman numerals", "All caps"], "ans": 1, "exp": "E.g., 2023, 23 SAR, 39 °C."}, {"id": "u8_q22", "unit": 8, "cat": "skills", "type": "mcq", "q": "How do you write \"3rd\" in words?", "opts": ["three", "third", "thirtieth", "three-rd"], "ans": 1, "exp": "Ordinal: third."}, {"id": "u8_q23", "unit": 8, "cat": "skills", "type": "mcq", "q": "How do you write \"730\" in words?", "opts": ["seven hundred and thirty", "seventy-three", "seven thousand thirty", "seven hundred thirteen"], "ans": 0, "exp": "Seven hundred and thirty."}, {"id": "u8_q24", "unit": 8, "cat": "skills", "type": "mcq", "q": "How do you write \"2,300\" in words?", "opts": ["two hundred and thirty", "two thousand three hundred", "twenty-three thousand", "two thousand thirty"], "ans": 1, "exp": "Two thousand three hundred."}, {"id": "u8_q25", "unit": 8, "cat": "skills", "type": "mcq", "q": "In a postcard, which line goes at the start?", "opts": ["Dear [Name], I’m in...", "To Whom It May Concern,", "Sincerely yours,", "Chapter 1"], "ans": 0, "exp": "Postcards open warmly with date + \"Dear ..., I’m in...\"."}, {"id": "u8_q26", "unit": 8, "cat": "grammar", "type": "tf", "q": "Use \"on\" with \"left\" and \"right\" (e.g., \"on the right of the bank\").", "ans": true, "exp": "True."}, {"id": "u8_q27", "unit": 8, "cat": "skills", "type": "tf", "q": "We write prices like \"23 SAR\" as words in academic writing.", "ans": false, "exp": "False — prices, years, and temperatures stay in number form."}, {"id": "u8_q28", "unit": 8, "cat": "vocab", "type": "fill", "q": "Write the ordinal word for \"2nd\":", "ans": ["second"], "exp": "2nd = second."}, {"id": "u8_q29", "unit": 8, "cat": "vocab", "type": "fill", "q": "Write \"100\" as words:", "ans": ["a hundred"], "exp": "a hundred / one hundred."}, {"id": "u8_q30", "unit": 8, "cat": "grammar", "type": "fill", "q": "Complete: It’s ______ the corner of City Avenue and Market Street.", "ans": ["on"], "exp": "on the corner of."}, {"id": "u9_q1", "unit": 9, "cat": "vocab", "type": "mcq", "q": "A large university class where a professor talks and students listen is a ______.", "opts": ["lecture", "lab session", "tutorial", "picnic"], "ans": 0, "exp": "Lecture."}, {"id": "u9_q2", "unit": 9, "cat": "vocab", "type": "mcq", "q": "A small group class where students discuss topics together is a ______.", "opts": ["seminar", "stadium", "gym", "library"], "ans": 0, "exp": "Seminar."}, {"id": "u9_q3", "unit": 9, "cat": "vocab", "type": "mcq", "q": "A practical science session with equipment is a ______.", "opts": ["lab session", "tutorial", "lecture", "cinema club"], "ans": 0, "exp": "Lab session."}, {"id": "u9_q4", "unit": 9, "cat": "vocab", "type": "mcq", "q": "A one-on-one or tiny meeting with a tutor for essay feedback is a ______.", "opts": ["tutorial", "lecture", "seminar", "match"], "ans": 0, "exp": "Tutorial."}, {"id": "u9_q5", "unit": 9, "cat": "vocab", "type": "mcq", "q": "Choose the correct verb: In lectures, it’s important to ______ good notes.", "opts": ["do", "take", "give", "write a"], "ans": 1, "exp": "Collocation: take notes."}, {"id": "u9_q6", "unit": 9, "cat": "vocab", "type": "mcq", "q": "Choose the correct verb: In lab sessions, we ______ experiments.", "opts": ["do", "take", "give", "get"], "ans": 0, "exp": "Collocation: do experiments."}, {"id": "u9_q7", "unit": 9, "cat": "vocab", "type": "mcq", "q": "Choose the correct verb: In seminars, we ______ presentations.", "opts": ["do", "get", "give", "take"], "ans": 2, "exp": "Collocation: give presentations."}, {"id": "u9_q8", "unit": 9, "cat": "vocab", "type": "mcq", "q": "Choose the correct verb: In tutorials, I ______ feedback on my essays.", "opts": ["get", "do", "make", "take"], "ans": 0, "exp": "Collocation: get feedback."}, {"id": "u9_q9", "unit": 9, "cat": "vocab", "type": "mcq", "q": "Choose the correct verb: After a lab session, we ______ a lab report.", "opts": ["write", "give", "do", "get"], "ans": 0, "exp": "Collocation: write a lab report."}, {"id": "u9_q10", "unit": 9, "cat": "vocab", "type": "mcq", "q": "How do we say \"12:00 p.m.\" in natural English?", "opts": ["midnight", "midday / noon", "half past twelve", "quarter to one"], "ans": 1, "exp": "12:00 p.m. = midday / noon; 12:00 a.m. = midnight."}, {"id": "u9_q11", "unit": 9, "cat": "vocab", "type": "mcq", "q": "What time is \"quarter to six\"?", "opts": ["6:15", "5:45", "6:45", "5:15"], "ans": 1, "exp": "Quarter (15 min) before 6 = 5:45."}, {"id": "u9_q12", "unit": 9, "cat": "vocab", "type": "mcq", "q": "What time is \"half past ten\"?", "opts": ["10:15", "10:30", "11:30", "9:30"], "ans": 1, "exp": "10:30."}, {"id": "u9_q13", "unit": 9, "cat": "vocab", "type": "mcq", "q": "What time is \"twenty past seven\"?", "opts": ["7:20", "6:40", "7:40", "8:20"], "ans": 0, "exp": "7:20."}, {"id": "u9_q14", "unit": 9, "cat": "grammar", "type": "mcq", "q": "Complete: \"I have lectures ______ Monday and Wednesday.\"", "opts": ["in", "on", "at", "to"], "ans": 1, "exp": "Days take \"on\"."}, {"id": "u9_q15", "unit": 9, "cat": "grammar", "type": "mcq", "q": "Complete: \"I study ______ the morning.\"", "opts": ["on", "in", "at", "for"], "ans": 1, "exp": "Parts of the day (morning/afternoon/evening) take \"in\"."}, {"id": "u9_q16", "unit": 9, "cat": "grammar", "type": "mcq", "q": "Complete: \"I wake up ______ six o’clock.\"", "opts": ["in", "on", "at", "to"], "ans": 2, "exp": "Exact clock times take \"at\"."}, {"id": "u9_q17", "unit": 9, "cat": "grammar", "type": "mcq", "q": "Complete: \"I don’t study ______ night or ______ the weekend.\"", "opts": ["in / in", "on / on", "at / at", "to / at"], "ans": 2, "exp": "Fixed phrases: at night, at the weekend."}, {"id": "u9_q18", "unit": 9, "cat": "grammar", "type": "mcq", "q": "Where do adverbs of frequency (always, usually, often, never) go with the verb \"be\"?", "opts": ["Before \"be\"", "After \"be\"", "At the start only", "After the object"], "ans": 1, "exp": "Example: \"He is ALWAYS in bed before 11.\""}, {"id": "u9_q19", "unit": 9, "cat": "grammar", "type": "mcq", "q": "Where do adverbs of frequency go with normal main verbs (like study, drink)?", "opts": ["Before the main verb", "After the main verb", "At the end only", "Between verb and object"], "ans": 0, "exp": "Example: \"He NEVER studies after 7 p.m.\""}, {"id": "u9_q20", "unit": 9, "cat": "grammar", "type": "mcq", "q": "Which order goes from 0% to 100% frequency?", "opts": ["always → never → sometimes", "never → sometimes → often → usually → always", "often → never → usually → always", "sometimes → never → always"], "ans": 1, "exp": "0% never → sometimes → often → usually → 100% always."}, {"id": "u9_q21", "unit": 9, "cat": "grammar", "type": "mcq", "q": "Complete the expression: \"I play football ______ a week.\"", "opts": ["twice", "two", "double", "second"], "ans": 0, "exp": "once / twice / three times a week."}, {"id": "u9_q22", "unit": 9, "cat": "grammar", "type": "mcq", "q": "Complete the question: \"______ do you study in the library?\" — \"Every day.\"", "opts": ["How much", "How often", "How many", "How far"], "ans": 1, "exp": "Frequency question: \"How often...?\""}, {"id": "u9_q23", "unit": 9, "cat": "grammar", "type": "mcq", "q": "Complete the \"spend\" pattern: \"I spend two hours ______ homework.\"", "opts": ["on", "at", "to", "for"], "ans": 0, "exp": "spend + time + ON + noun (on homework)."}, {"id": "u9_q24", "unit": 9, "cat": "grammar", "type": "mcq", "q": "Complete the \"spend\" pattern: \"Jack spends a lot of time ______ in the library.\"", "opts": ["research", "researching", "to research", "researched"], "ans": 1, "exp": "spend + time + verb-ING (researching)."}, {"id": "u9_q25", "unit": 9, "cat": "grammar", "type": "mcq", "q": "Choose the linking word: \"Do you want to study in the library ______ come to my place?\"", "opts": ["because", "or", "so", "but"], "ans": 1, "exp": "\"or\" shows another option/possibility."}, {"id": "u9_q26", "unit": 9, "cat": "grammar", "type": "mcq", "q": "Choose the linking word: \"I get up early ______ my lectures start at 7:30 a.m.\"", "opts": ["or", "because", "but", "so"], "ans": 1, "exp": "\"because\" gives the reason."}, {"id": "u9_q27", "unit": 9, "cat": "grammar", "type": "tf", "q": "Expressions like \"once a week\" usually go at the end of a sentence.", "ans": true, "exp": "True."}, {"id": "u9_q28", "unit": 9, "cat": "grammar", "type": "tf", "q": "Fix check: \"I am often tired on the evening.\" is correct.", "ans": false, "exp": "False — use \"IN the evening\"."}, {"id": "u9_q29", "unit": 9, "cat": "grammar", "type": "fill", "q": "Complete with in, on, or at: I don’t usually study ______ Saturdays.", "ans": ["on"], "exp": "Days take \"on\"."}, {"id": "u9_q30", "unit": 9, "cat": "vocab", "type": "fill", "q": "What is the time \"8:50\" said with \"to\"? (three words)", "ans": ["ten to nine"], "exp": "10 minutes before 9 = ten to nine."}, {"id": "u10_q1", "unit": 10, "cat": "vocab", "type": "mcq", "q": "The Sahara is a huge ______ in Africa.", "opts": ["rainforest", "desert", "lake", "ocean"], "ans": 1, "exp": "Desert."}, {"id": "u10_q2", "unit": 10, "cat": "vocab", "type": "mcq", "q": "The Nile is the longest ______ in Africa.", "opts": ["river", "island", "mountain", "sea"], "ans": 0, "exp": "River."}, {"id": "u10_q3", "unit": 10, "cat": "vocab", "type": "mcq", "q": "The Atlantic is an ______ between America and Africa.", "opts": ["island", "ocean", "lake", "desert"], "ans": 1, "exp": "Ocean."}, {"id": "u10_q4", "unit": 10, "cat": "vocab", "type": "mcq", "q": "Mount Everest is the highest ______ in the world.", "opts": ["beach", "mountain", "river", "forest"], "ans": 1, "exp": "Mountain."}, {"id": "u10_q5", "unit": 10, "cat": "vocab", "type": "mcq", "q": "The Amazon ______ covers a huge part of South America.", "opts": ["desert", "rainforest", "lake", "sea"], "ans": 1, "exp": "Rainforest."}, {"id": "u10_q6", "unit": 10, "cat": "vocab", "type": "mcq", "q": "Crete is a large ______ in the Mediterranean Sea.", "opts": ["island", "mountain", "river", "desert"], "ans": 0, "exp": "Island."}, {"id": "u10_q7", "unit": 10, "cat": "vocab", "type": "mcq", "q": "Titicaca is a famous ______ in Peru and Bolivia.", "opts": ["lake", "desert", "ocean", "island"], "ans": 0, "exp": "Lake."}, {"id": "u10_q8", "unit": 10, "cat": "vocab", "type": "mcq", "q": "Bondi is a famous ______ near Sydney, Australia.", "opts": ["mountain", "beach", "river", "desert"], "ans": 1, "exp": "Beach."}, {"id": "u10_q9", "unit": 10, "cat": "vocab", "type": "mcq", "q": "Which compass direction is between North and East?", "opts": ["North-west", "North-east", "South-east", "South-west"], "ans": 1, "exp": "North-east."}, {"id": "u10_q10", "unit": 10, "cat": "vocab", "type": "mcq", "q": "Which compass direction is between South and West?", "opts": ["South-west", "South-east", "North-west", "Centre"], "ans": 0, "exp": "South-west."}, {"id": "u10_q11", "unit": 10, "cat": "grammar", "type": "mcq", "q": "Which natural features ALWAYS use \"the\" + capital letters?", "opts": ["Deserts, rivers, oceans, and seas", "Single mountains and cities", "Individual people’s names", "Colors and foods"], "ans": 0, "exp": "E.g., the Gobi Desert, the River Thames, the Red Sea."}, {"id": "u10_q12", "unit": 10, "cat": "grammar", "type": "mcq", "q": "Choose the correct form:", "opts": ["the Mount Everest", "Mount Everest", "mount everest", "The lake Nasser"], "ans": 1, "exp": "Single mountains and lakes (usually) do NOT take \"the\": Mount Everest, Lake Nasser."}, {"id": "u10_q13", "unit": 10, "cat": "grammar", "type": "mcq", "q": "Choose the correct preposition: \"There’s a lake ______ the centre of the island.\"", "opts": ["on", "in", "at", "by"], "ans": 1, "exp": "Use \"in\" for general location/centre."}, {"id": "u10_q14", "unit": 10, "cat": "grammar", "type": "mcq", "q": "Choose the correct preposition: \"There’s a rainforest ______ the west coast.\"", "opts": ["in", "on", "at", "to"], "ans": 1, "exp": "Use \"on\" with \"coast\" and \"side\"."}, {"id": "u10_q15", "unit": 10, "cat": "grammar", "type": "mcq", "q": "Choose the correct preposition: \"There are some mountains ______ the north-east.\"", "opts": ["on", "in", "at", "by"], "ans": 1, "exp": "General region → \"in the north-east\"."}, {"id": "u10_q16", "unit": 10, "cat": "grammar", "type": "mcq", "q": "Complete: \"I am flying to Saudi Arabia ______ Saturday.\"", "opts": ["in", "on", "at", "to"], "ans": 1, "exp": "Days of the week take \"on\"."}, {"id": "u10_q17", "unit": 10, "cat": "grammar", "type": "mcq", "q": "Complete: \"Modern Sudan was formed ______ 1956.\"", "opts": ["in", "on", "at", "for"], "ans": 0, "exp": "Years take \"in\"."}, {"id": "u10_q18", "unit": 10, "cat": "grammar", "type": "mcq", "q": "Complete: \"The best time to visit is ______ July.\"", "opts": ["on", "at", "in", "to"], "ans": 2, "exp": "Months take \"in\"."}, {"id": "u10_q19", "unit": 10, "cat": "grammar", "type": "mcq", "q": "Complete: \"The plane leaves ______ 8 o’clock.\"", "opts": ["in", "on", "at", "for"], "ans": 2, "exp": "Clock times take \"at\"."}, {"id": "u10_q20", "unit": 10, "cat": "grammar", "type": "mcq", "q": "Complete: \"The banks are closed ______ the weekend.\"", "opts": ["in", "on", "at", "to"], "ans": 2, "exp": "C21 uses \"at the weekend\"."}, {"id": "u10_q21", "unit": 10, "cat": "grammar", "type": "mcq", "q": "Complete: \"They celebrate National Day ______ the 18th of November.\"", "opts": ["in", "on", "at", "by"], "ans": 1, "exp": "Specific dates take \"on\"."}, {"id": "u10_q22", "unit": 10, "cat": "grammar", "type": "mcq", "q": "Complete: \"Oman was a Portuguese base in the 16th ______.\"", "opts": ["month", "century", "year", "day"], "ans": 1, "exp": "Centuries use \"in\": in the 16th century."}, {"id": "u10_q23", "unit": 10, "cat": "grammar", "type": "mcq", "q": "Which sentence is capitalized and punctuated correctly?", "opts": ["how long is the nile river", "How long is the Nile River?", "How long is the nile river?", "how long is the Nile River."], "ans": 1, "exp": "Capital start, proper noun Nile River, question mark."}, {"id": "u10_q24", "unit": 10, "cat": "grammar", "type": "mcq", "q": "Which sentence is capitalized correctly?", "opts": ["the burj khalifa is dubai’s tallest building.", "The Burj Khalifa is Dubai’s tallest building.", "The burj khalifa is Dubai’s tallest Building.", "the Burj Khalifa is dubai’s tallest building."], "ans": 1, "exp": "Capitalize sentence start, landmark name, and city."}, {"id": "u10_q25", "unit": 10, "cat": "skills", "type": "mcq", "q": "According to the Egypt profile in Unit 10, which sea is to the NORTH of Egypt?", "opts": ["Red Sea", "Mediterranean Sea", "Black Sea", "Caribbean Sea"], "ans": 1, "exp": "Mediterranean Sea is north; Red Sea is east."}, {"id": "u10_q26", "unit": 10, "cat": "skills", "type": "mcq", "q": "Which national park in Egypt is famous for coral reefs, turtles, and dolphins?", "opts": ["Yosemite", "Ras Mohammed", "Central Park", "Kruger"], "ans": 1, "exp": "Ras Mohammed National Park."}, {"id": "u10_q27", "unit": 10, "cat": "skills", "type": "mcq", "q": "In Costa Rica, what percentage of the country is covered by rainforests?", "opts": ["10%", "20%", "50%", "80%"], "ans": 1, "exp": "About 20% of Costa Rica is rainforest."}, {"id": "u10_q28", "unit": 10, "cat": "skills", "type": "tf", "q": "Greenland is the biggest island in the world, and most of it is covered in ice.", "ans": true, "exp": "True — 81% ice, capital Nuuk."}, {"id": "u10_q29", "unit": 10, "cat": "grammar", "type": "tf", "q": "We use \"in\" with the word \"coast\" (e.g., \"in the east coast\").", "ans": false, "exp": "False — always say \"on the east coast\"."}, {"id": "u10_q30", "unit": 10, "cat": "grammar", "type": "fill", "q": "Complete with in or on: The island lies ______ the south-west coast.", "ans": ["on"], "exp": "coast takes \"on\"."}];
+
+const STORE = 'el097_c21_basem_300_v1';
+const PER_PAGE = 15;
+
+let state = {
+  unit: 0,
+  cat: 'all',
+  search: '',
+  page: 1,
+  mixedIds: null,
+  answers: {},
+  streak: 0,
+  best: 0,
+  sound: true
+};
+
+try {
+  const s = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if (s) state = { ...state, answers: s.answers || {}, streak: s.streak || 0, best: s.best || 0, sound: s.sound !== false };
+} catch (e) {}
+
+function save() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify({
+      answers: state.answers, streak: state.streak, best: state.best, sound: state.sound
+    }));
+  } catch (e) {}
+}
+
+let actx = null;
+function ping(ok) {
+  if (!state.sound) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.connect(g); g.connect(actx.destination);
+    o.type = ok ? 'sine' : 'square';
+    o.frequency.setValueAtTime(ok ? 540 : 210, actx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(ok ? 860 : 140, actx.currentTime + 0.12);
+    g.gain.setValueAtTime(0.06, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.18);
+    o.start(); o.stop(actx.currentTime + 0.18);
+  } catch (e) {}
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2100);
+}
+
+// Header actions
+document.getElementById('openGuideBtn').addEventListener('click', () => document.getElementById('guideModal').classList.add('open'));
+document.getElementById('closeGuideBtn').addEventListener('click', () => document.getElementById('guideModal').classList.remove('open'));
+document.getElementById('guideModal').addEventListener('click', e => {
+  if (e.target.id === 'guideModal') document.getElementById('guideModal').classList.remove('open');
+});
+
+const soundBtn = document.getElementById('soundBtn');
+function syncSound() { soundBtn.textContent = state.sound ? '🔊 On' : '🔇 Off'; }
+syncSound();
+soundBtn.addEventListener('click', () => { state.sound = !state.sound; syncSound(); save(); });
+
+document.getElementById('mixBtn').addEventListener('click', () => {
+  const ids = QUESTIONS.map(q => q.id);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  state.mixedIds = ids.slice(0, 25);
+  state.unit = 0; state.cat = 'all'; state.page = 1;
+  syncTabs(); renderAll();
+  toast('Mix 25 ready — random questions from Units 1–10!');
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  state.answers = {}; state.streak = 0; state.best = 0; state.mixedIds = null; state.page = 1;
+  save(); renderAll(); toast('All progress reset.');
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.search = e.target.value.trim().toLowerCase();
+  state.page = 1; renderQuestions();
+});
+
+document.getElementById('catTabs').addEventListener('click', e => {
+  const b = e.target.closest('.cat-tab');
+  if (!b) return;
+  state.cat = b.dataset.cat; state.mixedIds = null; state.page = 1;
+  syncTabs(); renderQuestions();
+});
+
+function syncTabs() {
+  document.querySelectorAll('.cat-tab').forEach(b => b.classList.toggle('active', b.dataset.cat === state.cat));
+}
+
+function getList() {
+  if (state.mixedIds) return state.mixedIds.map(id => QUESTIONS.find(q => q.id === id)).filter(Boolean);
+  return QUESTIONS.filter(q => {
+    if (state.unit !== 0 && q.unit !== state.unit) return false;
+    if (state.cat === 'wrong') return state.answers[q.id] && !state.answers[q.id].ok;
+    if (state.cat !== 'all' && q.cat !== state.cat) return false;
+    if (state.search) {
+      const hay = (q.q + ' ' + q.exp + ' ' + (q.opts ? q.opts.join(' ') : '')).toLowerCase();
+      if (!hay.includes(state.search)) return false;
+    }
+    return true;
+  });
+}
+
+function renderKPI() {
+  const total = QUESTIONS.length;
+  const solved = Object.keys(state.answers).length;
+  const right = Object.values(state.answers).filter(a => a.ok).length;
+  const wrong = solved - right;
+  const mastery = total ? Math.round((right / total) * 100) : 0;
+  const acc = solved ? Math.round((right / solved) * 100) : 0;
+  document.getElementById('kpiMastery').textContent = mastery + '%';
+  document.getElementById('kpiSolved').textContent = `${solved} / ${total} solved`;
+  document.getElementById('masteryBar').style.width = mastery + '%';
+  document.getElementById('kpiAcc').textContent = acc + '%';
+  document.getElementById('kpiSplit').textContent = `${right} right • ${wrong} wrong`;
+  document.getElementById('kpiStreak').textContent = state.streak;
+  document.getElementById('kpiBest').textContent = `Best streak: ${state.best}`;
+  document.getElementById('kpiWrong').textContent = wrong;
+}
+
+function renderUnits() {
+  const wrap = document.getElementById('unitList');
+  wrap.innerHTML = UNITS.map(u => {
+    const qs = u.id === 0 ? QUESTIONS : QUESTIONS.filter(q => q.unit === u.id);
+    const right = qs.filter(q => state.answers[q.id] && state.answers[q.id].ok).length;
+    const pct = qs.length ? Math.round((right / qs.length) * 100) : 0;
+    const act = state.unit === u.id && !state.mixedIds;
+    return `<button type="button" class="u-btn ${act ? 'active' : ''}" data-unit="${u.id}">
+      <span class="u-num">${u.code}</span>
+      <span class="u-name">${u.name}</span>
+      <span class="u-pct">${pct}%</span>
+    </button>`;
+  }).join('');
+  wrap.querySelectorAll('.u-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      state.unit = Number(b.dataset.unit);
+      state.mixedIds = null; state.page = 1;
+      renderUnits(); renderQuestions();
+    });
+  });
+}
+
+function record(id, val, ok) {
+  state.answers[id] = { val, ok };
+  if (ok) { state.streak++; if (state.streak > state.best) state.best = state.streak; ping(true); }
+  else { state.streak = 0; ping(false); }
+  save(); renderKPI(); renderUnits();
+}
+
+function renderQuestions() {
+  const list = getList();
+  const banner = document.getElementById('unitBanner');
+  if (state.mixedIds) {
+    banner.innerHTML = `<div><h2>⚡ Quick Mix — 25 Questions</h2><p>Randomly sampled across Units 1–10.</p></div><button type="button" class="btn" id="exitMix">Exit Mix</button>`;
+    document.getElementById('exitMix').addEventListener('click', () => { state.mixedIds = null; renderAll(); });
+  } else {
+    const u = UNITS.find(x => x.id === state.unit);
+    banner.innerHTML = `<div><h2>${u.code} — ${u.name}</h2><p>${u.desc}</p></div><span class="mono-pill">${list.length} matching</span>`;
+  }
+
+  const stack = document.getElementById('qStack');
+  const pager = document.getElementById('pager');
+  if (!list.length) {
+    stack.innerHTML = `<div class="q-card" style="text-align:center;padding:34px 18px;">
+      <h3 style="font-size:1.1rem;margin-bottom:4px;">${state.cat === 'wrong' ? 'Zero mistakes in queue 🎉' : 'No matching questions'}</h3>
+      <p style="color:var(--ink-soft);font-size:0.88rem;">${state.cat === 'wrong' ? 'Keep practicing — any missed question shows up here.' : 'Clear your search or switch unit/category tabs.'}</p>
+    </div>`;
+    pager.innerHTML = '';
+    return;
+  }
+
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  if (state.page > pages) state.page = pages;
+  const start = (state.page - 1) * PER_PAGE;
+  const slice = list.slice(start, start + PER_PAGE);
+  const letters = ['A','B','C','D'];
+
+  stack.innerHTML = slice.map((q, i) => {
+    const saved = state.answers[q.id];
+    const cls = saved ? (saved.ok ? 'is-ok' : 'is-no') : '';
+    let body = '';
+    if (q.type === 'mcq') {
+      body = `<div class="opts">` + q.opts.map((opt, oi) => {
+        let oc = '';
+        if (saved) {
+          if (oi === q.ans) oc = 'good';
+          else if (oi === saved.val && !saved.ok) oc = 'bad';
+        }
+        return `<button type="button" class="opt ${oc}" data-act="mcq" data-id="${q.id}" data-v="${oi}">
+          <span class="k">${letters[oi]}</span><span>${opt}</span>
+        </button>`;
+      }).join('') + `</div>` + (saved ? `<div class="exp-box show ${saved.ok ? 'ok' : 'no'}"><strong>${saved.ok ? 'Correct!' : 'Answer: ' + letters[q.ans] + ' (' + q.opts[q.ans] + ')'}</strong> — ${q.exp}</div>` : '');
+    } else if (q.type === 'tf') {
+      const tC = saved ? (q.ans === true ? 'good' : (saved.val === true ? 'bad' : '')) : '';
+      const fC = saved ? (q.ans === false ? 'good' : (saved.val === false ? 'bad' : '')) : '';
+      body = `<div class="opts">
+        <button type="button" class="opt ${tC}" data-act="tf" data-id="${q.id}" data-v="true"><span class="k">T</span><span>True</span></button>
+        <button type="button" class="opt ${fC}" data-act="tf" data-id="${q.id}" data-v="false"><span class="k">F</span><span>False</span></button>
+      </div>` + (saved ? `<div class="exp-box show ${saved.ok ? 'ok' : 'no'}"><strong>${saved.ok ? 'Spot on!' : 'Correct: ' + (q.ans ? 'True' : 'False')}</strong> — ${q.exp}</div>` : '');
+    } else {
+      const val = saved ? String(saved.val).replace(/"/g,'&quot;') : '';
+      body = `<div class="fill-row">
+        <input type="text" class="fill-inp" data-inp="${q.id}" value="${val}" placeholder="Type your answer…">
+        <button type="button" class="btn btn-primary" data-act="fill" data-id="${q.id}">Check</button>
+        <button type="button" class="btn" data-act="hint" data-id="${q.id}">Answer</button>
+      </div>` + (saved
+        ? `<div class="exp-box show ${saved.ok ? 'ok' : 'no'}"><strong>${saved.ok ? 'Nice!' : 'Answer: ' + q.ans[0]}</strong> — ${q.exp}</div>`
+        : `<div class="exp-box info" id="h_${q.id}"><strong>Answer: ${q.ans[0]}</strong> — ${q.exp}</div>`);
+    }
+
+    return `<article class="q-card ${cls}">
+      <div class="q-head">
+        <div class="q-badges">
+          <span class="b-id">#${start + i + 1}</span>
+          <span class="b-tag">U${String(q.unit).padStart(2,'0')}</span>
+          <span class="b-tag ${q.cat}">${q.cat}</span>
+        </div>
+        ${saved ? `<span style="font-family:'IBM Plex Mono',monospace;font-size:0.72rem;font-weight:700;color:${saved.ok ? 'var(--sage)' : 'var(--vermilion)'}">${saved.ok ? '✓ DONE' : '✕ REVIEW'}</span>` : ''}
+      </div>
+      <div class="q-prompt">${q.q}</div>
+      ${body}
+    </article>`;
+  }).join('');
+
+  // Bind handlers
+  stack.querySelectorAll('[data-act="mcq"]').forEach(b => b.addEventListener('click', () => {
+    const q = QUESTIONS.find(x => x.id === b.dataset.id);
+    const v = Number(b.dataset.v);
+    record(q.id, v, v === q.ans); renderQuestions();
+  }));
+  stack.querySelectorAll('[data-act="tf"]').forEach(b => b.addEventListener('click', () => {
+    const q = QUESTIONS.find(x => x.id === b.dataset.id);
+    const v = b.dataset.v === 'true';
+    record(q.id, v, v === q.ans); renderQuestions();
+  }));
+  function checkFill(id) {
+    const q = QUESTIONS.find(x => x.id === id);
+    const inp = stack.querySelector(`[data-inp="${id}"]`);
+    const v = inp.value.trim();
+    if (!v) { toast('Type an answer first.'); return; }
+    const norm = s => s.toLowerCase().replace(/’/g,"'").replace(/[.!?,]/g,'').trim();
+    record(q.id, v, q.ans.some(a => norm(a) === norm(v)));
+    renderQuestions();
+  }
+  stack.querySelectorAll('[data-act="fill"]').forEach(b => b.addEventListener('click', () => checkFill(b.dataset.id)));
+  stack.querySelectorAll('.fill-inp').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') checkFill(i.dataset.inp); }));
+  stack.querySelectorAll('[data-act="hint"]').forEach(b => b.addEventListener('click', () => {
+    const box = document.getElementById('h_' + b.dataset.id);
+    if (box) box.classList.toggle('show');
+  }));
+
+  // Pagination
+  if (pages > 1) {
+    pager.innerHTML = `
+      <button type="button" class="btn" id="prevPg" ${state.page <= 1 ? 'disabled' : ''}>← Prev</button>
+      <span class="pager-info">Page ${state.page} / ${pages}</span>
+      <button type="button" class="btn" id="nextPg" ${state.page >= pages ? 'disabled' : ''}>Next →</button>`;
+    document.getElementById('prevPg').addEventListener('click', () => { if (state.page > 1) { state.page--; renderQuestions(); window.scrollTo({top: 260, behavior:'smooth'}); }});
+    document.getElementById('nextPg').addEventListener('click', () => { if (state.page < pages) { state.page++; renderQuestions(); window.scrollTo({top: 260, behavior:'smooth'}); }});
+  } else {
+    pager.innerHTML = '';
+  }
+}
+
+function renderAll() { renderKPI(); renderUnits(); renderQuestions(); }
+renderAll();
+</script>
+</body>
+</html>
